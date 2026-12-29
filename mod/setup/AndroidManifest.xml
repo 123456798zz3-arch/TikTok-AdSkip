@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.adskip.setup" android:versionCode="6" android:versionName="48.3.3-6">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.adskip.setup" android:versionCode="7" android:versionName="48.3.3-9">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <queries><package android:name="com.zhiliaoapp.musically" /></queries>
-    <application android:label="Установка TikTok AdSkip" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+    <!-- manageSpaceActivity: вместо «Очистить данные» настройки откроют сам установщик. Вместе с данными пропал бы ключ, которым подписан мод.
+         Имя полное, короткое aapt2 здесь не дополняет. У Space нет фильтра, поэтому Android 13 пустит к нему настройки любой прошивки -->
+    <application android:label="Установка TikTok AdSkip" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:manageSpaceActivity="app.adskip.setup.Space"
+        android:usesCleartextTraffic="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection|keyboard|keyboardHidden|navigation">
             <intent-filter>
@@ -13,6 +21,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity-alias android:name="app.adskip.setup.Space" android:targetActivity="app.adskip.setup.Main" android:exported="true" />
+        <service android:name=".Work" android:exported="false" android:foregroundServiceType="dataSync" />
         <receiver android:name=".Answer" android:exported="false" />
     </application>
 </manifest>

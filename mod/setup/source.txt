@@ -1,0 +1,6 @@
+version 48.3.3
+build 9
+link https://d.apkpure.com/b/APK/com.zhiliaoapp.musically?versionCode=2024803030
+link https://d.apkpure.net/b/APK/com.zhiliaoapp.musically?versionCode=2024803030
+page https://apkpure.com/tiktok-app/com.zhiliaoapp.musically/download/48.3.3
+home https://github.com/123456798zz3-arch/TikTok-AdSkip/releases/latest

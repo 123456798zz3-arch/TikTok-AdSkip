@@ -41,6 +41,16 @@ watch() {
   "$PY" mod/neo/watch.py $T/live-1 $T/live-2 -most=24
 }
 
+# Установщик: разница, докачка с плохого сервера, сборка, подпись и капризное хранилище ключей. Подпись проверяет apksigner самого Android
+setup() {
+  local o=mod/cls/t-SetupTest s=mod/setup/java/app/adskip/setup; [ ! -e $o ] || rm -r $o; mkdir -p $o/tmp
+  "$J/keytool" -genkeypair -alias k -keyalg EC -groupname secp256r1 -dname CN=test -storetype PKCS12 -storepass adskip -keystore $o/tmp/ec.p12 2>&1 | quiet
+  "$J/keytool" -genkeypair -alias k -keyalg RSA -keysize 2048 -dname CN=test -storetype PKCS12 -storepass adskip -keystore $o/tmp/rsa.p12 2>&1 | quiet
+  "$J/javac" -encoding UTF-8 -d $o $(find mod/test/setup/fakes -name '*.java') 2>&1 | quiet
+  "$J/javac" -nowarn -encoding UTF-8 -cp "$BT/lib/apksigner.jar;$AJ" -d $o mod/test/setup/SetupTest.java $s/*.java mod/setup/pc/app/adskip/setup/Diff.java 2>&1 | quiet
+  "$J/java" -Dstdout.encoding=UTF-8 -cp "$o;$BT/lib/apksigner.jar" app.adskip.setup.SetupTest $o/tmp
+}
+
 # Очередь следит за настоящим временем, поэтому тяжёлые прогоны по записям идут после неё.
 try "перемотка" player java app.adskip.PlayerTest $N/{Words,Bounds,Player}.java mod/test/player/PlayerTest.java &
 try "лента без рекламы и эфиров" filter java FeedTest $(find mod/stub -name '*.java' | xargs grep -L "android\.\(view\|app\|content\|widget\)") $(find mod/src -name '*.java') mod/test/feed/FeedTest.java &
@@ -52,6 +62,7 @@ try "очередь с настоящим разбором" queue queue $CLIP $N
 try "страна" region java app.adskip.RegionTest $N/{Region,Log}.java mod/stub/com/bytedance/i18n/region/network/model/*.java $(find mod/test/region/fakes -name '*.java') mod/test/region/RegionTest.java &
 try "сохранение без знака" save java app.adskip.SaveTest $N/{Version,Pick,Fetch,Kind,Save,Share}.java $S/base/model/UrlModel.java $S/feed/model/{VideoUrlModel,PhotoModeImageInfo,PhotoModeImageUrlModel}.java $S/share/improve/pkg/AwemeSharePackage.java $(find mod/test/save/fakes -name '*.java') mod/test/save/SaveTest.java &
 try "место карточки в меню" menu "$PY" mod/test/menu.py &
+try "установщик" setup setup &
 build app.adskip.Run $FIND mod/neo/test/{Off,Run}.java
 wait
 # Записи роликов в репозиторий не входят: это чужие видео и личная лента
