@@ -1,0 +1,50 @@
+# файл	место	вызов	где	регистров
+base classes4.dex Lcom/ss/android/ugc/aweme/feed/api/FeedApi;->LIZIZ(LX/06IO;)Lcom/ss/android/ugc/aweme/feed/model/FeedItemList; Lapp/adskip/Feed;->page(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V after:Lcom/ss/android/ugc/aweme/feed/api/FeedApi;->LIZ(LX/06IO;)Lcom/ss/android/ugc/aweme/feed/model/FeedItemList; regs=18
+base classes2.dex LX/03vf;->LIZJ(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V Lapp/adskip/Feed;->cache(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V p0 regs=3
+split_df_a_dex classes24.dex LX/1LsN;->LJIILLIIL(Lcom/ss/android/ugc/aweme/follow/presenter/FollowFeedList;)V Lapp/adskip/Feed;->follow(Lcom/ss/android/ugc/aweme/follow/presenter/FollowFeedList;)V p1 regs=19
+split_df_a_dex classes24.dex LX/1Ls2;->LJIILL(Lcom/ss/android/ugc/aweme/friendstab/api/FriendsFeedResponse;Z)V Lapp/adskip/Feed;->friends(Lcom/ss/android/ugc/aweme/friendstab/api/FriendsFeedResponse;)V p1 regs=30
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJIJIL(LX/07SN;)V Lapp/adskip/Feed;->drop(Ljava/util/List;Ljava/lang/String;)Z skip:homepage_hot:LX/07SN;->LIZ:Ljava/util/List;+LX/07SN;->LIZJ:Ljava/lang/String; regs=10
+base classes3.dex LX/052u;->LJ(ZZZ)V - off:Lcom/ss/android/ugc/aweme/ab/TopGifterColdStartConfig;->mainEnable:Z regs=19
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->onRenderFirstFrame(Ljava/lang/String;)V Lapp/adskip/Skip;->shown(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;Ljava/lang/String;)V p0 regs=7
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJILJIL(I)V Lapp/adskip/Skip;->selected(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;I)V p0 regs=12
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/controller/PlayerController;->onLoopPlay(Ljava/lang/String;I)V Lapp/adskip/Skip;->loop(Lcom/ss/android/ugc/aweme/feed/controller/PlayerController;Ljava/lang/String;)V p0 regs=8
+base classes2.dex LX/03je;->LJLLI()V Lapp/adskip/Skip;->tick(Ljava/lang/String;IJJLjava/lang/Object;)F seek:LX/03je;->LJIIIZ:Ljava/lang/String;+LX/03je;->LJJ:I+LX/03je;->getCurrentPosition()J+LX/03je;->getDuration()J+LX/03je;->LJIILJJIL(F)V regs=10
+# Список роликов вырос или сменился: в чате следующие приходят уже после открытия
+base classes5.dex LX/07R0;->setData(Ljava/util/List;)V Lapp/adskip/Skip;->grown(Ljava/lang/Object;)V p0 regs=5
+base classes5.dex LX/07R0;->LJJLIIIJILLIZJL(IILjava/util/List;)V Lapp/adskip/Skip;->grown(Ljava/lang/Object;)V p0 regs=10
+# Значок паузы появился и пропал: предложить жалобу на пропуск
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->showIvPlay()V Lapp/adskip/Skip;->paused(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;)V p0 regs=4
+base classes3.dex Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJ(Z)V Lapp/adskip/Skip;->resumed(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;)V p0 regs=4
+# Боковое меню профиля: карточка со счётчиком под кошельком
+base classes4.dex Lcom/ss/android/ugc/profile/business/profile/menu/ProfilePageMenuFragment;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V Lapp/adskip/Card;->menu(Landroid/view/View;)V p1 regs=10
+# Второе, пробное меню профиля TikTok включает не всем. Без него меню у всех одинаковое, и карточка есть у каждого
+base classes4.dex LX/05u4;->LIZ()Z - no regs=2
+# Страна: с российской SIM-картой TikTok показывает только старые ролики, поэтому на вопросы о карте вместо телефона отвечает мод
+base classes.dex Lcom/ss/android/ugc/aweme/app/host/AwemeHostApplication;->attachBaseContext(Landroid/content/Context;)V Lapp/adskip/Region;->open(Landroid/content/Context;)V p1 regs=21
+base classes3.dex LX/04ST;->LIZJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->network(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/04ST;->LJIIIIZZ(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->country(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/04ST;->LJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/04ST;->LJIIJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/04ST;->LJI(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/04ST;->LJIIL(Landroid/telephony/TelephonyManager;)Ljava/lang/String; Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/05IY;->LJ()Ljava/lang/String; Lapp/adskip/Region;->country(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/05IY;->LIZJ()Ljava/lang/String; Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex LX/05IY;->LIZLLL()Ljava/lang/String; Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes3.dex Lcom/ss/android/ugc/aweme/setting/services/SettingServiceImpl;->getCarrierRegionV2()Ljava/lang/String; Lapp/adskip/Region;->code(Ljava/lang/String;)Ljava/lang/String; ret regs=3
+base classes4.dex Lcom/ttnet/org/chromium/net/AndroidNetworkLibrary;->getNetworkOperator()Ljava/lang/String; Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes4.dex Lcom/ttnet/org/chromium/net/AndroidNetworkLibrary;->getSimOperator()Ljava/lang/String; Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String; ret regs=5
+base classes7.dex LX/0CFi;->LIZ(LX/04aE;)Lcom/bytedance/i18n/region/network/model/RequestModel; Lapp/adskip/Region;->form(Lcom/bytedance/i18n/region/network/model/RequestModel;)Lcom/bytedance/i18n/region/network/model/RequestModel; ret regs=32
+# На планшете без связи Android отвечает на вопрос о карте ошибкой, и до наших ответов выше дело не доходит. Поэтому ещё раз там, где TikTok собирает запрос
+base classes2.dex LX/03bo;->LJ()Ljava/lang/String; Lapp/adskip/Region;->region(Ljava/lang/String;)Ljava/lang/String; ret regs=3
+base classes3.dex LX/04ZZ;->LIZIZ()Ljava/lang/String; Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String; ret regs=3
+# Вход по номеру телефона: код страны в поле нужен настоящий, иначе вместо +7 там будет «+7 7»
+split_df_a_dex classes16.dex LX/15Vt;->LIZJ()V Lapp/adskip/Region;->phone(Ljava/lang/String;)Ljava/lang/String; after:LX/04ST;->LJIIIIZZ(Landroid/telephony/TelephonyManager;)Ljava/lang/String; regs=8
+# Вход через Google: сервисы Google пускают только приложение с подписью самого TikTok, а у мода она своя. Поэтому TikTok берёт свой второй вход,
+# который у него есть для телефонов без сервисов Google: обычная страница Google в браузере
+split_df_a_dex classes23.dex Lcom/bytedance/lobby/google/GoogleAuth;->isAvailable()Z - no regs=4
+# Быстрый вход Google One Tap и ключи доступа проверяют ту же подпись и в моде не срабатывают никогда. TikTok пробовал их сам при открытии формы входа
+# и три с половиной секунды крутил заставку, поэтому сразу отвечаем, что их нет: форма открывается как на телефоне, который их не умеет
+base classes4.dex Lcom/ss/android/ugc/aweme/account/login/passkey/CredentialManagerService;->LJIIJJI()Z - no regs=4
+split_df_a_dex classes16.dex LX/15DW;->LIZ(Ljava/lang/String;Ljava/lang/ref/WeakReference;)Z - no regs=17
+# Лист «Поделиться» готов: ставим в его нижний ряд кнопку «Без водяного знака»
+split_df_a_dex classes12.dex LX/0wi9;-><init>(LX/0wiA;)V Lapp/adskip/Share;->sheet(Ljava/lang/Object;)V end regs=13
