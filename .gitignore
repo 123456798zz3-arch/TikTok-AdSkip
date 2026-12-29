@@ -3,6 +3,8 @@
 !/README.md
 !/BUILD.md
 !/THIRD-PARTY.txt
+!/SECURITY.md
+!/.github/
 !/.gitignore
 !/.gitattributes
 !/env.sh

@@ -61,7 +61,7 @@ def run(*words, fine=(0,)):
     """Запускает программу и отвечает тем, что она напечатала."""
     p = subprocess.run([str(w) for w in words], capture_output=True)
     if p.returncode not in fine: sys.exit(f'не сработало: {words[0]}\n' + (p.stdout + p.stderr).decode('utf-8', 'replace')[-4000:])
-    return p.stdout.decode('utf-8', 'replace')
+    return p.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
 
 
 def java(*words, **more):
@@ -259,7 +259,9 @@ def compare(ours, size):
     text = java('-Xmx2g', '-cp', path(WORK / 'tools', jars), 'Look', WORK / 'before', WORK / 'after', fine=(0, 1)).strip()
     print(text, flush=True)
     if not text.endswith(', других отличий 0.'): stop('в коде TikTok есть отличия, которых быть не должно')
-    good('Что добавлено в TikTok', text.splitlines()[-1])
+    (WORK / 'changes.txt').write_text(text + '\n', 'utf-8', newline='\n')
+    if Path('docs/changes.txt').read_text('utf-8') != text + '\n': stop('список команд в docs/changes.txt, свежий лежит в mod/check/changes.txt')
+    good('Что добавлено в TikTok', text.splitlines()[-1] + ' Тот же список лежит в docs/changes.txt')
     return text
 
 

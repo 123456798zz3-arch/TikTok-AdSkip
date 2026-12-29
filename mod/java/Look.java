@@ -27,6 +27,7 @@ public class Look {
     public static void main(String[] a) throws Exception {
         List<Path> files;
         try (var list = Files.list(Path.of(a[0]))) { files = list.sorted().toList(); }
+        out.println("Всё, чем код TikTok в моде отличается от настоящего. Плюс: эту команду добавил мод. Минус: эту команду он убрал.");
         for (Path before : files) {
             String name = before.getFileName().toString();
             Map<String, ClassDef> old = read(before), now = read(Path.of(a[1], name));

@@ -1,0 +1,186 @@
+Всё, чем код TikTok в моде отличается от настоящего. Плюс: эту команду добавил мод. Минус: эту команду он убрал.
+
+classes.dex  Lcom/ss/android/ugc/aweme/app/host/AwemeHostApplication;->attachBaseContext(Landroid/content/Context;)V
+   + invoke-static/range v20 Lapp/adskip/Region;->open(Landroid/content/Context;)V
+
+classes2.dex  LX/03bo;->LJ()Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->region(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v1 Lapp/adskip/Region;->region(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v1
+
+classes2.dex  LX/03je;->LJLLI()V
+   + iget-object v0 v9 LX/03je;->LJIIIZ:Ljava/lang/String;
+   + iget v1 v9 LX/03je;->LJJ:I
+   + invoke-virtual v9 LX/03je;->getCurrentPosition()J
+   + move-result-wide v2
+   + invoke-virtual v9 LX/03je;->getDuration()J
+   + move-result-wide v4
+   + move-object v6 v9
+   + invoke-static/range v0 v1 v2 v3 v4 v5 v6 Lapp/adskip/Skip;->tick(Ljava/lang/String;IJJLjava/lang/Object;)F
+   + move-result v0
+   + const/4 v1 0
+   + cmpl-float v1 v0 v1
+   + if-ltz v1
+   + invoke-virtual v9 v0 LX/03je;->LJIILJJIL(F)V
+
+classes2.dex  LX/03vf;->LIZJ(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V
+   + invoke-static/range v2 Lapp/adskip/Feed;->cache(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V
+
+classes28.dex  LX/0wi9;-><init>(LX/0wiA;)V
+   + invoke-static/range v11 Lapp/adskip/Share;->sheet(Ljava/lang/Object;)V
+
+classes3.dex  LX/04ST;->LIZJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->network(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->network(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ST;->LJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ST;->LJI(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ST;->LJIIIIZZ(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->country(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->country(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ST;->LJIIJ(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ST;->LJIIL(Landroid/telephony/TelephonyManager;)Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v0 Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/04ZZ;->LIZIZ()Ljava/lang/String;
+   + invoke-static/range v2 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v2
+   + invoke-static/range v2 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v2
+
+classes3.dex  LX/052u;->LJ(ZZZ)V
+   + const/4 v0 0
+
+classes3.dex  LX/05IY;->LIZJ()Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/05IY;->LIZLLL()Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->carrier(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  LX/05IY;->LJ()Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->country(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/controller/PlayerController;->onLoopPlay(Ljava/lang/String;I)V
+   + invoke-static/range v5 v6 Lapp/adskip/Skip;->loop(Lcom/ss/android/ugc/aweme/feed/controller/PlayerController;Ljava/lang/String;)V
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJ(Z)V
+   + invoke-static/range v2 Lapp/adskip/Skip;->resumed(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;)V
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJIJIL(LX/07SN;)V
+   + iget-object v0 v9 LX/07SN;->LIZ:Ljava/util/List;
+   + iget-object v1 v9 LX/07SN;->LIZJ:Ljava/lang/String;
+   + invoke-static/range v0 v1 Lapp/adskip/Feed;->drop(Ljava/util/List;Ljava/lang/String;)Z
+   + move-result v0
+   + if-nez v0
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJILJIL(I)V
+   + invoke-static/range v10 v11 Lapp/adskip/Skip;->selected(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;I)V
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->onRenderFirstFrame(Ljava/lang/String;)V
+   + invoke-static/range v5 v6 Lapp/adskip/Skip;->shown(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;Ljava/lang/String;)V
+
+classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->showIvPlay()V
+   + invoke-static/range v3 Lapp/adskip/Skip;->paused(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;)V
+
+classes3.dex  Lcom/ss/android/ugc/aweme/setting/services/SettingServiceImpl;->getCarrierRegionV2()Ljava/lang/String;
+   + invoke-static/range v0 Lapp/adskip/Region;->code(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+
+classes32.dex  LX/15DW;->LIZ(Ljava/lang/String;Ljava/lang/ref/WeakReference;)Z
+   + const/4 v0 0
+   + return v0
+
+classes32.dex  LX/15Vt;->LIZJ()V
+   + invoke-static/range v6 Lapp/adskip/Region;->phone(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v6
+
+classes39.dex  Lcom/bytedance/lobby/google/GoogleAuth;->isAvailable()Z
+   + const/4 v0 0
+   + return v0
+
+classes4.dex  LX/05u4;->LIZ()Z
+   + const/4 v0 0
+   + return v0
+
+classes4.dex  Lcom/ss/android/ugc/aweme/account/login/passkey/CredentialManagerService;->LJIIJJI()Z
+   + const/4 v0 0
+   + return v0
+
+classes4.dex  Lcom/ss/android/ugc/aweme/feed/api/FeedApi;->LIZIZ(LX/06IO;)Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;
+   + invoke-static/range v3 Lapp/adskip/Feed;->page(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V
+
+classes4.dex  Lcom/ss/android/ugc/profile/business/profile/menu/ProfilePageMenuFragment;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V
+   + invoke-static/range v8 Lapp/adskip/Card;->menu(Landroid/view/View;)V
+
+classes4.dex  Lcom/ttnet/org/chromium/net/AndroidNetworkLibrary;->getNetworkOperator()Ljava/lang/String;
+   + invoke-static/range v4 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v0 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v4 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v4 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v0 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v4 Lapp/adskip/Region;->networkOperator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+
+classes4.dex  Lcom/ttnet/org/chromium/net/AndroidNetworkLibrary;->getSimOperator()Ljava/lang/String;
+   + invoke-static/range v4 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v0 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v4 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v4 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+   + invoke-static/range v0 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v0
+   + invoke-static/range v4 Lapp/adskip/Region;->operator(Ljava/lang/String;)Ljava/lang/String;
+   + move-result-object v4
+
+classes40.dex  LX/1Ls2;->LJIILL(Lcom/ss/android/ugc/aweme/friendstab/api/FriendsFeedResponse;Z)V
+   + invoke-static/range v28 Lapp/adskip/Feed;->friends(Lcom/ss/android/ugc/aweme/friendstab/api/FriendsFeedResponse;)V
+
+classes40.dex  LX/1LsN;->LJIILLIIL(Lcom/ss/android/ugc/aweme/follow/presenter/FollowFeedList;)V
+   + invoke-static/range v18 Lapp/adskip/Feed;->follow(Lcom/ss/android/ugc/aweme/follow/presenter/FollowFeedList;)V
+
+classes5.dex  LX/07R0;->LJJLIIIJILLIZJL(IILjava/util/List;)V
+   + invoke-static/range v6 Lapp/adskip/Skip;->grown(Ljava/lang/Object;)V
+
+classes5.dex  LX/07R0;->setData(Ljava/util/List;)V
+   + invoke-static/range v3 Lapp/adskip/Skip;->grown(Ljava/lang/Object;)V
+
+classes7.dex  LX/0CFi;->LIZ(LX/04aE;)Lcom/bytedance/i18n/region/network/model/RequestModel;
+   + invoke-static/range v15 Lapp/adskip/Region;->form(Lcom/bytedance/i18n/region/network/model/RequestModel;)Lcom/bytedance/i18n/region/network/model/RequestModel;
+   + move-result-object v15
+
+Файлов 10, классов 96066, методов 458686. Изменено методов 37, добавлено команд 109, других отличий 0.
