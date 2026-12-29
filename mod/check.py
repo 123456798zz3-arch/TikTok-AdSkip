@@ -8,10 +8,10 @@
 останавливает проверку с ошибкой.
 
 Запускать из корня репозитория. Нужны Python 3.12 или новее, JDK 26 и Android SDK с build-tools 36.0.0 и platform 36: его папка в ANDROID_HOME
-или tools/sdk. Места на диске уйдёт 2 ГБ, всё лежит в mod/check, потом её можно удалить. Телефон не нужен.
+или tools/sdk. Места на диске уйдёт 2 ГБ, свободной памяти нужно 4 ГБ. Всё лежит в mod/check, потом её можно удалить. Телефон не нужен.
 На серверах GitHub то же самое запускает .github/workflows/check.yml.
 """
-import difflib, hashlib, http.client, json, os, re, secrets, shutil, struct, subprocess, sys, time, urllib.request, zipfile
+import difflib, hashlib, http.client, json, os, re, secrets, shutil, struct, subprocess, sys, time, urllib.request, zipfile, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -31,8 +31,11 @@ LIBS = {
     CENTRAL + 'com/google/guava/guava/33.4.0-jre/guava-33.4.0-jre.jar': 'b918c98a7e44dbe94ebd9fe3e40cddaadb5a93e6a78eb6008b42df237241e538',
     CENTRAL + 'com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar': '8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064',
 }
-# Нейросети: как файл называется в моде и где лежит оригинал
-NETS = {'find.onnx': 'PaddlePaddle/PP-OCRv5_mobile_det_onnx', 'read.onnx': 'PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx'}
+# Нейросети: как файл называется в моде и где лежит оригинал. Версия указана точно, иначе сверка сломалась бы от любой правки на той странице
+NETS = {
+    'find.onnx': 'PaddlePaddle/PP-OCRv5_mobile_det_onnx/tree/e6f4fa85f00e168c862bc462aebca69eef9b3d3d',
+    'read.onnx': 'PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx/tree/9a32171fc5718746875e1a261818884517975013',
+}
 
 SDK = Path('tools/sdk') if Path('tools/sdk').is_dir() else Path(os.environ.get('ANDROID_HOME', 'tools/sdk'))
 TOOLS, ANDROID = SDK / 'build-tools/36.0.0', SDK / 'platforms/android-36/android.jar'
@@ -116,11 +119,59 @@ def signed(apk, who):
     return re.findall(r'^Signer #\d+ certificate SHA-256 digest: (\w+)', text, re.M) == [who]
 
 
+def solid(name):
+    """Между файлами архива и после них не должно быть ничего, кроме подписи APK: в списке файлов такое не видно. Ничего не должно быть и
+    после сжатых данных внутри самого файла, а сжатие только то, которое понимает Android."""
+    data, at = (WORK / name).read_bytes(), 0
+    # Служебное поле файла: время или нули, которыми файл выровнен
+    spare = re.compile(rb'(?:UT\x05\0\x01.{4})?(?:\x35\xd9.\0\x04\0\0*)?', re.S)
+    with zipfile.ZipFile(WORK / name) as z: entries, start = sorted(z.infolist(), key=lambda i: i.header_offset), z.start_dir
+    for i in entries:
+        if i.header_offset != at or i.filename != i.orig_filename or i.comment: stop(f'{name}: лишнее возле {i.filename}')
+        n, more = struct.unpack_from('<HH', data, at + 26)
+        at += 30 + n + more
+        if not spare.fullmatch(data[at - more:at]) or not spare.fullmatch(i.extra): stop(f'{name}: лишнее в служебном поле {i.filename}')
+        packed, at = data[at:at + i.compress_size], at + i.compress_size
+        if i.compress_type == zipfile.ZIP_DEFLATED:
+            z = zlib.decompressobj(-15)
+            z.decompress(packed)
+            if z.unused_data or not z.eof: stop(f'{name}: лишнее после сжатых данных {i.filename}')
+        elif i.compress_type != zipfile.ZIP_STORED: stop(f'{name}: незнакомое сжатие у {i.filename}')
+        if i.flag_bits & 8:
+            if data[at:at + 16] != struct.pack('<4s3I', b'PK\7\x08', i.CRC, i.compress_size, i.file_size): stop(f'{name}: лишнее после {i.filename}')
+            at += 16
+    if data[start - 16:start] == b'APK Sig Block 42':
+        size, end = struct.unpack_from('<Q', data, start - 24)[0], start - 24
+        if at > start - size - 8 or data[at:start - size - 8].strip(b'\0'): stop(f'{name}: лишнее перед подписью')
+        at = start - size
+        while at < end:
+            size, kind = struct.unpack_from('<QI', data, at)
+            # Подпись второго и третьего вида и нули, которыми её дополняют до ровного размера
+            if kind not in (0x7109871A, 0xF05368C0, 0x42726577) or kind == 0x42726577 and data[at + 12:at + 8 + size].strip(b'\0'): stop(f'{name}: лишнее в подписи')
+            at += 8 + size
+        at += 24
+    count, length, where, note = struct.unpack_from('<H2IH', data, len(data) - 12)
+    if at != start or where != start or start + length != len(data) - 22 or count != len(entries) or note: stop(f'{name}: лишнее в конце')
+
+
 def content(z):
     """Оглавление архива: имя → запись. Двух записей с одним именем быть не должно, иначе за одной можно спрятать другую."""
     names = {i.filename: i for i in z.infolist()}
     if len(names) != len(z.infolist()): stop('в архиве два файла с одним именем')
     return names
+
+
+def visible():
+    """В исходниках не должно быть знаков, которых не видно на экране: с ними человек читает не тот код, который соберётся.
+    Ещё Java до разбора кода меняет запись \\u000a на настоящий конец строки, и строка из комментария становится кодом. То же с кавычками,
+    косой чертой и звёздочкой, поэтому так их писать нельзя."""
+    hidden = re.compile(r'[\x00-\x08\x0b-\x1f\x7f-\x9f\xad\u034f\u061c\u115f\u1160\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb]')
+    texts = [p for kind in ('*.java', '*.xml', '*.py', 'edits.txt', 'source.txt') for p in files('mod', kind) if WORK not in p.parents]
+    for p in texts:
+        for n, line in enumerate(p.read_bytes().decode('utf-8').split('\n'), 1):
+            if hidden.search(line) or p.suffix == '.java' and re.search(r'\\u+00(0[ad]|2[27af]|5c)', line, re.I):
+                stop(f'знак, который прячет код, в {p.as_posix()}, строка {n}')
+    good('Исходники', f'Невидимых знаков, которые прячут код от читателя, нет. Просмотрено файлов: {len(texts)}')
 
 
 def setup(apk):
@@ -135,7 +186,7 @@ def setup(apk):
     ours |= {'classes.dex': code, 'assets/THIRD-PARTY.txt': Path('THIRD-PARTY.txt').read_bytes()}
     if set(content(apk)) != set(ours) | {'assets/recipe.txt', 'assets/mod.zip'}: stop('список файлов в APK: ' + ', '.join(content(apk)))
     for n, data in ours.items(): same(n, data, apk.read(n))
-    good('Установщик', 'Код, манифест и ресурсы собраны из mod/setup и равны выложенным байт в байт. Лишних файлов в APK нет')
+    good('Установщик', 'Код, манифест и ресурсы собраны из mod/setup и равны выложенным байт в байт. Лишних файлов в APK нет, между файлами тоже ничего')
 
 
 def mod(pack, number):
@@ -160,22 +211,29 @@ def mod(pack, number):
     good('Код мода', f'{own[0]} собран из mod/src и mod/neo/app и равен выложенному байт в байт, SHA-256 {sha(code)}')
     good('Библиотека ONNX Runtime', f'Та же, что выложила Microsoft на Maven Central: {ONNX}')
     for n, page in NETS.items():
-        listed = json.loads(get(n + '.json', f'https://huggingface.co/api/models/{page}/tree/main').read_text('utf-8'))
+        listed = json.loads(get(n + '.json', f'https://huggingface.co/api/models/{page}').read_text('utf-8'))
         if [x['lfs']['oid'] for x in listed if x['path'] == 'inference.onnx'] != [sha(ours['assets/adskip/' + n])]: stop(f'нейросеть {n} не та, что на {page}')
     good('Нейросети', 'Те же, что выложила PaddlePaddle: ' + ', '.join('https://huggingface.co/' + p for p in NETS.values()))
     return ours
 
 
+def lines(path):
+    """Строки «слово значение». Телефон читает их так же, поэтому ничего, кроме обычных знаков, здесь быть не должно."""
+    text, out = path.read_bytes().decode('utf-8'), {}
+    if not re.fullmatch(r'(?:[a-z]+ [ -~]+\n)+', text): stop(f'посторонние знаки в {path.name}')
+    for line in text[:-1].split('\n'):
+        word, value = line.split(' ', 1)
+        out.setdefault(word, []).append(value)
+    return out
+
+
 def original(source):
     """Настоящий TikTok: подпись разработчика и каждый кусок, который качает телефон."""
     if not signed('tiktok.apk', TIKTOK): stop('TikTok подписан не разработчиком TikTok')
-    recipe = {}
-    for line in (WORK / 'recipe.txt').read_text('utf-8').splitlines():
-        word, value = line.split(' ', 1)
-        recipe.setdefault(word, []).append(value)
-    chunks, size = recipe.pop('chunk'), {k: int(recipe.pop(k)[0]) for k in ('whole', 'size', 'libs')}
-    digest, target = recipe.pop('digest'), recipe.pop('target')
-    if recipe != source or target != [PACKAGE] or len(digest) != 1: stop('в recipe.txt не то, что в mod/setup/source.txt')
+    recipe = lines(WORK / 'recipe.txt')
+    chunks, alone = recipe.pop('chunk'), {k: recipe.pop(k) for k in ('target', 'digest', 'whole', 'size', 'libs')}
+    if recipe != source or alone['target'] != [PACKAGE] or any(len(v) != 1 for v in alone.values()): stop('в recipe.txt не то, что в mod/setup/source.txt')
+    digest, size = alone['digest'][0], {k: int(alone[k][0]) for k in ('whole', 'size', 'libs')}
     with open(WORK / 'tiktok.apk', 'rb') as f:
         for c in chunks:
             at, n, want = c.split()
@@ -183,7 +241,7 @@ def original(source):
             if sha(f.read(int(n))) != want: stop(f'кусок TikTok с байта {at}')
         if f.seek(0, 2) != size['whole']: stop('размер TikTok')
     good('Обычный TikTok', f'Подписан разработчиком TikTok. Все куски, которые скачивает телефон ({len(chunks)}), взяты из него')
-    return digest[0], size
+    return digest, size
 
 
 def build(digest, size):
@@ -256,7 +314,7 @@ def compare(ours, size):
     with ThreadPoolExecutor(2) as pool: list(pool.map(patch, changed))
     good('Правки в TikTok', f'Все {sum(map(len, edits.values()))} взяты из mod/edits.txt. После них {len(changed)} файлов кода равны тем, что в моде, байт в байт')
 
-    text = java('-Xmx2g', '-cp', path(WORK / 'tools', jars), 'Look', WORK / 'before', WORK / 'after', fine=(0, 1)).strip()
+    text = java('-Xmx2g', '-cp', path(WORK / 'tools', jars), 'Look', WORK / 'before', WORK / 'after', fine=(0, 3)).strip()
     print(text, flush=True)
     if not text.endswith(', других отличий 0.'): stop('в коде TikTok есть отличия, которых быть не должно')
     (WORK / 'changes.txt').write_text(text + '\n', 'utf-8', newline='\n')
@@ -268,14 +326,14 @@ def compare(ours, size):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     given = [Path(p).resolve() for p in sys.argv[1:]]
+    version = run(JDK / 'javac', '-version').strip()
+    if not version.startswith('javac 26'): sys.exit(f'нужен JDK 26, а здесь {version}: другой соберёт другие байты')
     WORK.mkdir(exist_ok=True)
     for p in WORK.iterdir():
         if p.is_dir(): shutil.rmtree(p)
         elif p.resolve() not in given: p.unlink()
-    source = {}
-    for line in Path('mod/setup/source.txt').read_text('utf-8').splitlines():
-        word, value = line.split(' ', 1)
-        source.setdefault(word, []).append(value)
+    visible()
+    source = lines(Path('mod/setup/source.txt'))
     for i, (name, links) in enumerate((('release.apk', [source['home'][0] + '/download/TikTok-AdSkip.apk']), ('tiktok.apk', source['link']))):
         # Java на Windows не понимает путей с русскими буквами, поэтому свои файлы тоже кладём в рабочую папку
         if i >= len(given): get(name, *links)
@@ -284,6 +342,7 @@ def main():
     print('TikTok-AdSkip.apk, SHA-256', mark, flush=True)
     with zipfile.ZipFile(WORK / 'release.apk') as apk:
         for n in ('mod.zip', 'recipe.txt'): (WORK / n).write_bytes(apk.read('assets/' + n))
+        for n in ('release.apk', 'mod.zip'): solid(n)
         setup(apk)
     with zipfile.ZipFile(WORK / 'mod.zip') as pack: ours = mod(pack, source['build'][0])
     digest, size = original(source)
@@ -299,4 +358,10 @@ def main():
                     f'<details><summary>Все команды, которые мод добавляет в TikTok</summary>\n\n```\n{text}\n```\n\n</details>\n')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    try: main()
+    except SystemExit as e:
+        # Журнал на GitHub видят только вошедшие, а эту страницу все: пусть там будет написано, почему сверка не прошла
+        if 'GITHUB_STEP_SUMMARY' in os.environ:
+            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f: f.write(f'## Сверка не прошла\n\n```\n{e.code}\n```\n')
+        raise

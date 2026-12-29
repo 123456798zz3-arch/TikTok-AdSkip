@@ -21,7 +21,7 @@ classes2.dex  LX/03je;->LJLLI()V
    + move-result v0
    + const/4 v1 0
    + cmpl-float v1 v0 v1
-   + if-ltz v1
+   + if-ltz v1 → sget-object v0 LX/03Ki;->T0:LX/02mt;
    + invoke-virtual v9 v0 LX/03je;->LJIILJJIL(F)V
 
 classes2.dex  LX/03vf;->LIZJ(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V
@@ -98,7 +98,7 @@ classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJIJ
    + iget-object v1 v9 LX/07SN;->LIZJ:Ljava/lang/String;
    + invoke-static/range v0 v1 Lapp/adskip/Feed;->drop(Ljava/util/List;Ljava/lang/String;)Z
    + move-result v0
-   + if-nez v0
+   + if-nez v0 → return-void
 
 classes3.dex  Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;->LLJILJIL(I)V
    + invoke-static/range v10 v11 Lapp/adskip/Skip;->selected(Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;I)V

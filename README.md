@@ -10,7 +10,7 @@ APK на 33 МБ, нужен Android 9 или новее. Компьютер н�
 
 - [VirusTotal: 0 из 66](https://www.virustotal.com/gui/file/da87011b9e41c4313e923533fe94e80eddf19216988e16a1023067c486b7023f), отдельно [код мода: 0 из 62](https://www.virustotal.com/gui/file/0019684d6a88ae3ce2fd05781ee946dde2617bd36f924be37d4492a8a90e236a)
 - [Песочница: Non Malicious](https://www.virustotal.com/gui/file/da87011b9e41c4313e923533fe94e80eddf19216988e16a1023067c486b7023f/behavior), открыла только первый экран
-- [GitHub сам собрал этот APK из исходников и сравнил с выложенным](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml). Сейчас: [![итог последней сверки](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml/badge.svg)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml)
+- [Сервер GitHub собрал код из исходников и сравнил с тем, что лежит в APK](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml). Сейчас: [![итог последней сверки](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml/badge.svg)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml)
 
 Что проверено, чего проверки не доказывают и как повторить их самому, написано в [SECURITY.md](SECURITY.md). Качай APK только с этой страницы: в чате под тем же названием может лежать подделка.
 

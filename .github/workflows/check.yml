@@ -5,7 +5,7 @@ name: Сверка APK с исходниками
 on:
   workflow_dispatch:
   release:
-    types: [published]
+    types: [published, edited]
   push:
     branches: [main]
     paths: [mod/check.py, .github/workflows/check.yml]
