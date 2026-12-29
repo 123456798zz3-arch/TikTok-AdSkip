@@ -1,11 +1,13 @@
 # Наружу идёт только перечисленное ниже. Всё остальное в этих папках чужое или личное: код самого TikTok, сборки, ключ, записи роликов.
 /*
 !/README.md
+!/BUILD.md
 !/THIRD-PARTY.txt
 !/.gitignore
 !/.gitattributes
 !/env.sh
 !/sign.sh
+!/docs/
 
 !/mod/
 /mod/*
