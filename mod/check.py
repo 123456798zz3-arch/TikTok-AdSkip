@@ -52,6 +52,11 @@ def good(what, how):
     print(f'совпало: {what}. {how}', flush=True)
 
 
+def note(kind, title, text):
+    """Пометка на странице запуска в GitHub. Журнал и таблицу с итогом он показывает только вошедшим, а пометки всем."""
+    if 'GITHUB_ACTIONS' in os.environ: print(f'::{kind} title={title}::' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'), flush=True)
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -351,6 +356,7 @@ def main():
     if not signed('release.apk', ADSKIP): stop('APK подписан не ключом этого проекта')
     good('Подпись APK', f'Ключ этого проекта, SHA-256 сертификата {ADSKIP}')
     print('\nВСЁ СОВПАЛО', flush=True)
+    note('notice', 'Всё совпало', f'APK из Releases собран из этих исходников. Его SHA-256: {mark}\n' + '\n'.join(f'{a}. {b}' for a, b in done))
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         table = ''.join(f'| {a} | {b} |\n' for a, b in done)
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
@@ -361,7 +367,5 @@ def main():
 if __name__ == '__main__':
     try: main()
     except SystemExit as e:
-        # Журнал на GitHub видят только вошедшие, а эту страницу все: пусть там будет написано, почему сверка не прошла
-        if 'GITHUB_STEP_SUMMARY' in os.environ:
-            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f: f.write(f'## Сверка не прошла\n\n```\n{e.code}\n```\n')
+        note('error', 'Сверка не прошла', str(e.code))
         raise
