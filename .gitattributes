@@ -1,0 +1,7 @@
+# Скрипты запускаются в Git Bash, поэтому концы строк везде \n, даже на Windows.
+* text=auto eol=lf
+*.onnx binary
+*.png binary
+
+# Этот файл пишет программа, руками его не правят.
+mod/neo/app/adskip/Weights.java linguist-generated
