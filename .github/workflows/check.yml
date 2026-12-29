@@ -1,0 +1,30 @@
+# Сервер GitHub собирает установщик и мод из исходников этого репозитория и сравнивает с APK, который лежит в Releases.
+# Что именно сверяется, написано в mod/check.py. Можешь сделать форк и запустить у себя: Actions, «Сверка APK с исходниками», Run workflow.
+name: Сверка APK с исходниками
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: [mod/check.py, .github/workflows/check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: APK собран из этих исходников
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '26.0.1'
+      - name: Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-36"'
+      - name: Сверка
+        run: python3 mod/check.py
