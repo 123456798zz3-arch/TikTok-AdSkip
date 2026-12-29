@@ -8,7 +8,7 @@ on:
     types: [published, edited]
   push:
     branches: [main]
-    paths: [mod/check.py, .github/workflows/check.yml]
+    paths: [mod/check.py, .github/workflows/check.yml, '**.md']
 
 permissions:
   contents: read
