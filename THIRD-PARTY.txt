@@ -7,8 +7,6 @@ https://huggingface.co/PaddlePaddle/eslav_PP-OCRv5_mobile_rec_onnx
 mod/lib/models/chars.json: character list of the recognition model
 
 These two .onnx files are distributed unmodified and renamed.
-The weights in ios/ocr/tuned.npz, ios/ocr/out/find.bin, ios/ocr/out/read.bin and inside the
-.user.js file in ios/out are derived from them: quantized and stored in another format.
 
 -----------------------------------------------------------------------------
 
