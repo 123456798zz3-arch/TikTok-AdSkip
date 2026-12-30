@@ -4,6 +4,10 @@
 
 ### [⬇ Скачать для Android](https://github.com/123456798zz3-arch/TikTok-AdSkip/releases/latest/download/TikTok-AdSkip.apk)
 
+https://github.com/user-attachments/assets/995037aa-d185-409b-a25d-94b1ac636f3a
+
+Ролик на 33 секунды, со звуком. Это не запись экрана: телефон в нём нарисован по скриншотам мода.
+
 APK на 33 МБ, нужен Android 9 или новее и 64-битный процессор. Компьютер не понадобится. Версия для iPhone лежит отдельно: [TikTok-AdSkip-iPhone](https://github.com/123456798zz3-arch/TikTok-AdSkip-iPhone).
 
 Любительский проект, к TikTok и ByteDance отношения не имеет.
