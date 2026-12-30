@@ -112,8 +112,10 @@ def get(name, *links, want=None):
             break
         except (OSError, http.client.HTTPException) as e:
             if n == 5: sys.exit(f'не скачалось: {link}\n{e}')
-            print('не вышло, пробую ещё раз:', e, flush=True)
-            time.sleep(5)
+            # 429 и 503 значат «слишком много запросов»: на GitHub несколько проверок могут качать одно и то же разом. Тогда ждём дольше
+            wait = 20 * 2 ** n if getattr(e, 'code', 0) in (429, 503) else 5
+            print(f'не вышло, пробую ещё раз через {wait} с:', e, flush=True)
+            time.sleep(wait)
     if want and sha(to.read_bytes()) != want: stop(f'отпечаток файла {link}')
     return to
 
