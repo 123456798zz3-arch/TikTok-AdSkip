@@ -60,3 +60,4 @@ bash mod/setup/build.sh AdSkip.apk               # или сделать уст�
 - `mod/neo/*.py`: подбор весов. Таблиц, на которых они подобраны, здесь нет.
 - `mod/phone`: проверки на телефоне по кабелю.
 - `mod/check.py`: сверка выложенного APK с исходниками, на GitHub её запускает `.github/workflows/check.yml`.
+- `mod/clamav.py`, `mod/stealer.py`, `mod/virustotal.py`: антивирус ClamAV, поиск вызовов, которые нужны стилеру, и отправка выпуска на VirusTotal. Запускают их `clamav.yml`, `stealer.yml` и `virustotal.yml` там же, а `release.yml` повторяет сверку, ClamAV и поиск вызовов в основной ветке, когда выходит новая версия.

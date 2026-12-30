@@ -1,0 +1,38 @@
+# Антивирус ClamAV со свежими базами проверяет установщик из Releases и готовый мод, который из него получается: сначала оба APK целиком, потом
+# каждый файл из них. Пробы с тестовым вирусом EICAR идут в том же запуске. Как это сделано, написано в mod/clamav.py.
+name: Антивирус ClamAV
+
+on:
+  # При каждом выпуске эту проверку запускает release.yml
+  workflow_dispatch:
+  push:
+    branches: ['**']  # без этого запуск пошёл бы и от каждой новой метки
+    paths: [mod/clamav.py, .github/workflows/clamav.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  clamav:
+    name: Установщик и готовый мод
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '26.0.1'
+      - name: Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-36"'
+      - name: Сверка APK с исходниками
+        run: python3 mod/check.py
+      # Службу, которая обновляет базы сама, выключаем: иначе она займёт журнал, и обновить их вручную не выйдет
+      - name: ClamAV и свежие базы
+        run: |
+          sudo systemctl mask clamav-freshclam
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          sudo freshclam --stdout
+      - name: Проверка антивирусом
+        run: python3 mod/clamav.py

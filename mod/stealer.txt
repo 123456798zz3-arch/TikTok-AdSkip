@@ -1,0 +1,731 @@
+# Всё, что делают мод и установщик из списка, по которому ищет mod/stealer.py, и зачем им это. Проверка красная, если в APK есть хоть что-то
+# сверх написанного здесь или если написанного там больше нет.
+#
+# Строка без отступа: причина. Под ней с отступом: место в коде, сам вызов и сколько раз он там стоит, если не один.
+# Место: класс и метод, начало app.adskip. пропущено. Две двоеточия вместо метода: ссылка вроде phone::getSimOperator, имени у неё нет.
+# Исходники мода лежат в mod/neo/app, установщика в mod/setup/java, методы там называются так же.
+
+
+# Установщик
+
+[classes.dex]
+
+Ключ, которым установщик подписывает мод: неподписанное Android не поставит. Ключ создаётся на телефоне и остаётся в хранилище Android
+  setup.Key.make  new android.security.keystore.KeyGenParameterSpec$Builder("mod", int)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setCertificateSubject(X500Principal)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setDigests(String[])
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setKeySize(int)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setSignaturePaddings(String[])
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.build()
+  setup.Key.find  java.security.KeyStore.getInstance("AndroidKeyStore")
+  setup.Key.find  java.security.KeyStore.load(KeyStore$LoadStoreParameter)
+  setup.Key.find  java.security.KeyStore.getKey("mod", char[])
+  setup.Key.find  java.security.KeyStore.getCertificate(String)
+
+Надпись на своём же экране: если она уже та, что нужна, установщик её не перерисовывает
+  setup.Main.show  android.widget.TextView.getText()
+  setup.Main.show  android.widget.Button.getText()
+
+Скачивает TikTok. Адреса записаны в assets/recipe.txt, все они есть ниже
+  setup.Install.load  app.adskip.setup.Fetch.run()
+  setup.Fetch.run  new java.net.URL(String)
+  setup.Fetch.run  java.net.URL.openConnection()
+  setup.Fetch.run  java.net.HttpURLConnection.getInputStream()
+  setup.Fetch.run  java.net.HttpURLConnection.disconnect()  ×3
+  setup.Fetch.guard  java.net.HttpURLConnection.disconnect()
+  setup.Fetch.ask  java.net.HttpURLConnection.setConnectTimeout(int)
+  setup.Fetch.ask  java.net.HttpURLConnection.setReadTimeout(int)
+  setup.Fetch.ask  java.net.HttpURLConnection.setUseCaches(boolean)
+  setup.Fetch.ask  java.net.HttpURLConnection.getResponseCode()
+
+Заголовки этих запросов: какой кусок файла нужен, что сжимать его не надо, и название установщика. О телефоне и человеке там ничего нет
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("Range", String)
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("Accept-Encoding", "identity")
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("User-Agent", "TikTokAdSkipSetup/1")
+
+С того ли места сервер продолжил прерванную загрузку
+  setup.Fetch.ask  java.net.HttpURLConnection.getHeaderField("Content-Range")
+
+Есть ли сейчас интернет, чтобы понятно сказать, почему не качается
+  setup.Install.load  android.net.ConnectivityManager.getActiveNetwork()
+
+Файл TikTok, пока он качается и пока из него собирается мод: где лежит, сколько уже скачано, запись и чтение
+  setup.Install.file  android.content.Context.getNoBackupFilesDir()
+  setup.Install.used  android.system.Os.stat(String)
+  setup.Install.load  new java.io.RandomAccessFile(File, "rw")
+  setup.Install.make  new java.io.RandomAccessFile(File, "r")
+
+Мод внутри установщика, файл assets/mod.zip
+  setup.Install.make  new java.io.FileInputStream(FileDescriptor)
+
+Файл TikTok, который человек выбрал сам, если скачать не получилось
+  setup.Main.pick  new android.content.Intent("android.intent.action.OPEN_DOCUMENT")
+  setup.Main.pick  android.content.Intent.setType("*/*")
+  setup.Install.load  android.content.Context.getContentResolver()
+  setup.Install.load  android.content.ContentResolver.openInputStream(Uri)
+
+Свои настройки установщика: на каком шаге он остановился, если его закрыли
+  setup.Install.memory  android.content.Context.getSharedPreferences("install", int)
+
+Какой TikTok уже стоит: чей, когда поставлен, вшит ли в прошивку и сколько места освободит
+  setup.Install.signers  android.content.pm.PackageManager.getPackageInfo(String, int)
+  setup.Install.time  android.content.pm.PackageManager.getPackageInfo(String, int)
+  setup.Install.builtin  android.content.pm.PackageManager.getApplicationInfo(String, int)
+  setup.Install.old  android.content.pm.PackageManager.getApplicationInfo(String, int)
+  setup.Install.old  java.io.File.listFiles()
+
+Номер сборки мода, который уже стоит. Он записан в файле внутри мода, код оттуда не запускается
+  setup.Install.build  android.content.Context.createPackageContext(String, int)
+
+Подходит ли процессор телефона
+  setup.Main.ready  android.os.Build.SUPPORTED_ABIS
+
+Обычная установка приложения средствами Android. Ставить ли его, Android спрашивает у человека сам
+  setup.Install.installer  android.content.pm.PackageManager.getPackageInstaller()
+  setup.Install.work  new android.content.pm.PackageInstaller$SessionParams(int)
+  setup.Install.work  android.content.pm.PackageInstaller$SessionParams.setAppPackageName(String)
+  setup.Install.work  android.content.pm.PackageInstaller$SessionParams.setSize(long)
+  setup.Install.work  android.content.pm.PackageInstaller.createSession(PackageInstaller$SessionParams)
+  setup.Install.work  android.content.pm.PackageInstaller.openSession(int)
+  setup.Install.work  android.content.pm.PackageInstaller$Session.setStagingProgress(float)
+  setup.Install.work  android.content.pm.PackageInstaller$Session.close()  ×2
+  setup.Install.make  android.content.pm.PackageInstaller$Session.openWrite("base.apk", long, long)
+  setup.Install.make  android.content.pm.PackageInstaller$Session.fsync(OutputStream)
+  setup.Install.copy  android.content.pm.PackageInstaller$Session.openWrite(String, long, long)
+  setup.Install.copy  android.content.pm.PackageInstaller$Session.fsync(OutputStream)
+  setup.Install.step  android.content.pm.PackageInstaller.getSessionInfo(int)
+  setup.Install.running  android.content.pm.PackageInstaller$SessionInfo.getProgress()
+  setup.Install.resume  android.content.pm.PackageInstaller.getMySessions()
+  setup.Install.resume  android.content.pm.PackageInstaller$SessionInfo.getSessionId()
+  setup.Install.forget  android.content.pm.PackageInstaller.getMySessions()
+  setup.Install.forget  android.content.pm.PackageInstaller$SessionInfo.getSessionId()
+  setup.Install.drop  android.content.pm.PackageInstaller.abandonSession(int)
+  setup.Install.commit  android.content.pm.PackageInstaller.openSession(int)
+  setup.Install.commit  android.content.pm.PackageInstaller$Session.commit(IntentSender)
+  setup.Install.commit  android.content.pm.PackageInstaller$Session.close()  ×2
+
+Ответ Android о том, чем кончилась установка. Приходит только в сам установщик
+  setup.Install.commit  new android.content.Intent(Context, app.adskip.setup.Answer.class)
+  setup.Install.commit  android.content.Intent.setPackage(String)
+  setup.Install.commit  android.app.PendingIntent.getBroadcast(Context, int, Intent, int)
+  setup.Install.commit  android.app.PendingIntent.getIntentSender()
+  setup.Answer  extends android.content.BroadcastReceiver
+  setup.Answer.<init>  new android.content.BroadcastReceiver()
+  setup.Answer.onReceive  android.content.BroadcastReceiver.goAsync()
+  setup.Answer.::  android.content.BroadcastReceiver$PendingResult.finish()
+
+Окна Android, которые открываются по кнопкам: разрешить установку, удалить прежний TikTok, зайти на страницу мода, открыть TikTok
+  setup.Main.go  android.app.Activity.startActivity(Intent)
+  setup.Main.go  android.app.Activity.startActivityForResult(Intent, int)
+  setup.Main.install  android.content.pm.PackageManager.canRequestPackageInstalls()
+  setup.Main.onResume  android.content.pm.PackageManager.canRequestPackageInstalls()
+  setup.Main.ready  new android.content.Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri)
+  setup.Main.ready  new android.content.Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri)
+  setup.Main.remove  new android.content.Intent("android.intent.action.DELETE", Uri)
+  setup.Main.home  new android.content.Intent("android.intent.action.VIEW", Uri)
+  setup.Main.self  new android.content.Intent("android.intent.action.VIEW", Uri)
+  setup.Main.open  android.content.pm.PackageManager.getLaunchIntentForPackage(String)
+
+Работа в фоне и уведомление о том, сколько уже сделано. Запускает установщик только сам себя
+  setup.Main.install  android.app.Activity.requestPermissions(String[], int)
+  setup.Work.start  new android.content.Intent(Context, app.adskip.setup.Work.class)
+  setup.Work.start  android.content.Context.startForegroundService(Intent)
+  setup.Work.open  new android.content.Intent(Context, app.adskip.setup.Main.class)
+  setup.Work.open  android.app.PendingIntent.getActivity(Context, int, Intent, int)
+
+
+# Мод: весь его код внутри TikTok
+
+[mod.zip/add/classes58.dex]
+
+Надписи в меню профиля: мод ищет строку «Кошелёк», чтобы поставить под ней свою карточку, и измеряет, влезает ли надпись. Поля ввода не читает
+  Card.wallet  android.widget.TextView.getText()
+  Card.fit  android.widget.TextView.getText()
+
+Единственное место, где мод открывает соединение. Адреса роликов и субтитров он берёт из ленты TikTok
+  Load.open  new java.net.URL(String)
+  Load.open  java.net.URL.getProtocol()
+  Load.open  java.net.URL.openConnection()
+  Load.open  java.net.HttpURLConnection.setConnectTimeout(int)
+  Load.open  java.net.HttpURLConnection.setReadTimeout(int)
+  Load.open  java.net.HttpURLConnection.setUseCaches(boolean)
+
+Скачивает ролик в память, чтобы найти в нём рекламу: следующий в ленте заранее, а для жалобы тот, на который жалуются
+  Watch.fetch  app.adskip.Load.get(Clip$Source, boolean, BooleanSupplier)
+  Sheet.download  app.adskip.Load.get(Clip$Source, boolean, BooleanSupplier)
+  Load.get  app.adskip.Load.get(String, int, boolean, BooleanSupplier)
+  Load.get  app.adskip.Load.open(String, int, int)
+  Load.get  java.net.HttpURLConnection.getResponseCode()
+  Load.get  java.net.HttpURLConnection.getContentLength()
+  Load.get  java.net.HttpURLConnection.getInputStream()
+  Load.get  java.net.HttpURLConnection.disconnect()  ×3
+  Frames.<init>  android.media.MediaExtractor.setDataSource(MediaDataSource)
+
+Скачивает субтитры ролика: по словам тоже видно рекламу
+  Watch.listen  app.adskip.Load.text(List)
+  Load.text  app.adskip.Load.open(String, int, int)
+  Load.text  java.net.HttpURLConnection.getResponseCode()
+  Load.text  java.net.HttpURLConnection.getInputStream()
+  Load.text  java.net.HttpURLConnection.disconnect()  ×3
+
+Кнопка «Скачать»: ролик или фото качается на телефон, когда человек её нажал
+  Save.take  app.adskip.Fetch.file(List, File, Fetch$Meter, BooleanSupplier)
+  Save.::  app.adskip.Load.open(String, int, int)
+  Fetch.file  app.adskip.Fetch$Door.open(String, int, int)
+  Fetch.file  java.net.HttpURLConnection.getResponseCode()
+  Fetch.file  java.net.HttpURLConnection.getContentLengthLong()
+  Fetch.file  java.net.HttpURLConnection.getInputStream()
+  Fetch.file  java.net.HttpURLConnection.disconnect()  ×4
+
+Заголовки этого запроса: с какого места продолжить и что сжимать не надо. И ответ, с того ли места сервер продолжил
+  Fetch.file  java.net.HttpURLConnection.setRequestProperty("Range", String)
+  Fetch.file  java.net.HttpURLConnection.setRequestProperty("Accept-Encoding", "identity")
+  Fetch.file  java.net.HttpURLConnection.getHeaderField("Content-Range")
+
+Скачанное лежит во временной папке, пока не готово. Мод смотрит по первым байтам, что это за файл, и переводит фото в JPEG
+  Save.part  android.content.Context.getCacheDir()
+  Save.part  java.io.File.listFiles()
+  Fetch.blank  new java.io.RandomAccessFile(File, "rw")
+  Kind.of  new java.io.FileInputStream(File)
+  Gallery.jpeg  android.graphics.BitmapFactory.decodeFile(String)
+  Gallery.jpeg  new java.io.FileOutputStream(File)
+
+Кладёт готовый файл в галерею и открывает его по кнопке. Чужие фото и видео мод не ищет и не читает: только добавляет своё
+  Save.start  android.app.Activity.requestPermissions(String[], int)
+  Gallery.copy  new java.io.FileInputStream(File)
+  Gallery.fresh  android.content.Context.getContentResolver()
+  Gallery.fresh  android.provider.MediaStore$Images$Media.getContentUri(String)
+  Gallery.fresh  android.provider.MediaStore$Video$Media.getContentUri("external_primary")
+  Gallery.fresh  android.os.Environment.DIRECTORY_DCIM
+  Gallery.fresh  android.content.ContentResolver.insert(Uri, ContentValues)
+  Gallery.fresh  android.content.ContentResolver.openOutputStream(Uri, "w")
+  Gallery.fresh  android.content.ContentResolver.update(Uri, ContentValues, String, String[])
+  Gallery.fresh  android.content.ContentResolver.delete(Uri, String, String[])
+  Gallery.old  android.os.Environment.DIRECTORY_DCIM
+  Gallery.old  android.os.Environment.getExternalStoragePublicDirectory(String)
+  Gallery.old  new java.io.FileOutputStream(File)
+  Save.open  new android.content.Intent("android.intent.action.VIEW")
+  Save.open  android.content.Intent.setDataAndType(Uri, String)
+  Save.open  android.app.Activity.startActivity(Intent)
+
+Свой файл настроек: выбранная страна и счётчик пропущенной рекламы. Настройки TikTok, где лежит вход в аккаунт, мод не открывает
+  Region.load  android.content.Context.getSharedPreferences("adskip", int)
+  Region.set  android.content.Context.getSharedPreferences("adskip", int)
+  Stats.open  android.content.Context.getSharedPreferences("adskip", int)
+
+Жалоба на пропуск: архив с роликом и текстом. В тексте модель телефона, память и версия TikTok, номера и аккаунта там нет
+  Sheet.write  android.app.Activity.getCacheDir()
+  Sheet.write  java.io.File.listFiles(FilenameFilter)
+  Sheet.write  new java.io.FileOutputStream(File)
+  Sheet.facts  android.os.Build.MANUFACTURER
+  Sheet.facts  android.os.Build.MODEL
+  Sheet.facts  android.app.ActivityManager.getMemoryInfo(ActivityManager$MemoryInfo)
+  Sheet.facts  android.content.pm.PackageManager.getPackageInfo(String, int)
+
+Открывает Telegram или другое приложение с готовым архивом. Кому его отправить и отправлять ли, решает человек. ClipData здесь даёт этому приложению доступ к архиву, в буфер обмена ничего не попадает
+  Sheet.send  new android.content.Intent("android.intent.action.SEND")
+  Sheet.send  new android.content.Intent(Intent)
+  Sheet.send  android.content.Intent.setType("application/zip")
+  Sheet.send  android.content.Intent.setPackage(String)
+  Sheet.send  android.content.ClipData.newRawUri(CharSequence, Uri)
+  Sheet.send  android.content.Intent.setClipData(ClipData)
+  Sheet.open  android.app.Activity.startActivity(Intent)
+
+Страна SIM-карты и оператора: если она российская, мод называет TikTok другую. Номер телефона не читает
+  Region.::  android.telephony.TelephonyManager.getSimCountryIso()
+  Region.::  android.telephony.TelephonyManager.getSimOperator()
+  Region.::  android.telephony.TelephonyManager.getNetworkCountryIso()
+  Region.::  android.telephony.TelephonyManager.getNetworkOperator()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultVoiceSubscriptionId()
+  Region.cards  android.telephony.TelephonyManager.createForSubscriptionId(int)
+
+Настоящая страна SIM-карты: при входе по номеру TikTok подставляет по ней код страны, и он должен быть верным
+  Region.phone  android.telephony.TelephonyManager.getSimCountryIso()
+
+Перезапускает TikTok, когда человек выбрал другую страну
+  Region.restart  android.app.ActivityManager.getRunningAppProcesses()
+  Region.restart  android.content.pm.PackageManager.getLaunchIntentForPackage(String)
+  Region.restart  android.app.Activity.startActivity(Intent)
+
+Платный ли интернет: на платном мод качает заранее меньше
+  Skip.costly  android.net.ConnectivityManager.getActiveNetwork()
+  Skip.costly  android.net.ConnectivityManager.getAllNetworks()
+  Skip.costly  android.net.ConnectivityManager.getNetworkCapabilities(Network)  ×2
+  Skip.costly  android.net.ConnectivityManager.isActiveNetworkMetered()
+
+Строка «Скачать» в меню «Поделиться». Кнопки там делает код TikTok с зашифрованными именами, поэтому мод находит их по имени
+  Share  implements java.lang.reflect.InvocationHandler
+  Share.sheet  java.lang.Class.getClassLoader()
+  Share.sheet  java.lang.Class.getField("LJFF")
+  Share.sheet  java.lang.Class.getField("LJI")
+  Share.sheet  java.lang.Class.getField("LJIJJ")
+  Share.sheet  java.lang.reflect.Field.get(Object)  ×2
+  Share.sheet  java.lang.reflect.Field.set(Object, Object)
+  Share.shift  java.lang.reflect.Field.setAccessible(boolean)
+  Share.shift  java.lang.reflect.Field.get(Object)
+  Share.shift  java.lang.reflect.Field.set(Object, Object)
+  Share.button  java.lang.Class.forName("X.0wlM", boolean, ClassLoader)
+  Share.button  java.lang.reflect.Proxy.newProxyInstance(ClassLoader, Class[], InvocationHandler)
+  Share.answer  java.lang.Class.getClassLoader()
+  Share.answer  java.lang.Class.forName("X.0wkw", boolean, ClassLoader)
+  Share.answer  java.lang.Class.forName("X.0wlO", boolean, ClassLoader)
+  Share.answer  java.lang.Class.forName("X.11v5", boolean, ClassLoader)
+  Share.answer  java.lang.Class.getField("NORMAL")
+  Share.answer  java.lang.Class.getField("ShareButton")
+  Share.answer  java.lang.Class.getMethod("LIZJ", Class[])
+  Share.answer  java.lang.reflect.Field.get(Object)  ×2
+  Share.answer  java.lang.reflect.Method.invoke(Object, Object[])
+
+Плеер TikTok, у него тоже зашифрованные имена: какой ролик в нём стоит, на какой он секунде, и перемотка через рекламу
+  Skip.position  java.lang.Class.getMethod("getPlayerManager", Class[])
+  Skip.position  java.lang.Class.getMethod("getCurrentPosition", Class[])
+  Skip.position  java.lang.reflect.Method.invoke(Object, Object[])  ×2
+  Skip.due  java.lang.Class.getField("LJIIIZ")
+  Skip.due  java.lang.Class.getField("LJJ")
+  Skip.due  java.lang.Class.getMethod("LJIILJJIL", Class[])
+  Skip.due  java.lang.Class.getMethod("getCurrentPosition", Class[])
+  Skip.due  java.lang.reflect.Field.get(Object)
+  Skip.due  java.lang.reflect.Field.getInt(Object)
+  Skip.due  java.lang.reflect.Method.invoke(Object, Object[])  ×2
+
+Нейросеть из самого APK, файлы find.onnx и read.onnx
+  Skip.model  new java.io.FileInputStream(FileDescriptor)
+  ai.onnxruntime.OnnxRuntime.load  java.lang.System.load(String)  ×3
+  ai.onnxruntime.OnnxRuntime.load  java.lang.System.loadLibrary(String)  ×2
+
+Тоже ONNX Runtime, но для обычных компьютеров: распаковать свои файлы во временную папку, подключить добавку. Мод этим не пользуется
+  ai.onnxruntime.OnnxRuntime.init  java.nio.file.Files.createTempDirectory("onnxruntime-java", FileAttribute[])
+  ai.onnxruntime.OnnxRuntime.extractFromResources  new java.io.FileOutputStream(File)
+  ai.onnxruntime.OrtSession.SessionOptions.registerCustomOpLibrary  ai.onnxruntime.OrtSession$SessionOptions.registerCustomOpLibrary(long, long, String)
+
+
+# Код самого TikTok, в который мод вписан. Полный список по местам лежит в docs/changes.txt, а что там нет ничего другого, проверяет mod/check.py
+
+[Команды, добавленные в TikTok]
+
+Страна: TikTok спрашивает её у телефона, ответ проходит через мод, и российскую он меняет на другую
+  app.adskip.Region.open(Context)
+  app.adskip.Region.form(RequestModel)
+  app.adskip.Region.region(String)  ×2
+  app.adskip.Region.country(String)  ×3
+  app.adskip.Region.operator(String)  ×8
+  app.adskip.Region.carrier(String)  ×5
+  app.adskip.Region.network(String)  ×2
+  app.adskip.Region.networkOperator(String)  ×11
+  app.adskip.Region.code(String)
+  app.adskip.Region.phone(String)
+
+Лента: мод убирает из списка рекламу и эфиры
+  app.adskip.Feed.page(FeedItemList)
+  app.adskip.Feed.cache(FeedItemList)
+  app.adskip.Feed.follow(FollowFeedList)
+  app.adskip.Feed.friends(FriendsFeedResponse)
+  app.adskip.Feed.drop(List, String)
+  X.07SN.LIZ
+  X.07SN.LIZJ
+
+Плеер: какой ролик на экране, сколько он длится и где стоит. Если там реклама, мод перематывает
+  app.adskip.Skip.tick(String, int, long, long, Object)
+  app.adskip.Skip.loop(PlayerController, String)
+  app.adskip.Skip.selected(BaseListFragmentPanel, int)
+  app.adskip.Skip.shown(BaseListFragmentPanel, String)
+  app.adskip.Skip.resumed(BaseListFragmentPanel)
+  app.adskip.Skip.paused(BaseListFragmentPanel)
+  app.adskip.Skip.grown(Object)  ×2
+  X.03je.LJIIIZ
+  X.03je.LJJ
+  X.03je.getCurrentPosition()
+  X.03je.getDuration()
+  X.03je.LJIILJJIL(float)
+  cmpl-float
+  if-ltz
+
+Кнопка «Скачать» в «Поделиться» и карточка в меню профиля
+  app.adskip.Share.sheet(Object)
+  app.adskip.Card.menu(View)
+
+Взять ответ мода, вернуть его или выйти. Ноль и пустой ответ стоят там, где TikTok спрашивает о входе через сервисы Google: они принимают только подпись самого TikTok, и без этого войти было бы нельзя
+  move-result-object  ×34
+  move-result-wide  ×2
+  move-result  ×2
+  move-object
+  const/4 0  ×6
+  return  ×4
+  if-nez
+
+[Код TikTok]
+
+Ролик из ленты: реклама ли это, чей он, сколько длится, где лежат видео, фото и субтитры
+  com.ss.android.ugc.aweme.feed.model.Aweme  getAid() getAuthor() getAwemeType() getBrandContentAccounts() getCommerceVideoAuthInfo() getForwardItem() getPhotoModeImageInfo() getStarAtlasOrderId() getVideo() isPaidContent() isSubOnlyVideo()
+  com.ss.android.ugc.aweme.feed.model.AwemeExtKt  isAdTraffic(Aweme) isMonetizationTraffic(Aweme)
+  com.ss.android.ugc.aweme.commerce.AwemeCommerceStruct  brandedContentType
+  com.ss.android.ugc.aweme.feed.model.Video  getCaptionModel() getDuration() getRawBitRate() h264PlayAddrValue playAddrBytevc1Value playAddrValue
+  com.ss.android.ugc.aweme.feed.model.VideoUrlModel  getSourceId()
+  com.ss.android.ugc.aweme.feed.model.BitRate  getHdrBit() getPlayAddr() getSize() isBytevc1() isDash()
+  com.ss.android.ugc.aweme.base.model.UrlModel  getHeight() getSize() getUrlList() getWidth() getaK()
+  com.ss.android.ugc.aweme.feed.model.CaptionModel  captionList
+  com.ss.android.ugc.aweme.feed.model.CaptionItemModel  format isOriginalCaption url urlList
+  com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo  imageList
+  com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel  displayImageNoWatermark
+  com.ss.android.ugc.aweme.awemeservice.AwemeService  LIZ(String) new()
+
+Ник автора ролика: по нему и номеру ролика складывается ссылка для жалобы
+  com.ss.android.ugc.aweme.profile.model.User  getUniqueId()
+
+Списки роликов: рекомендации, подписки и друзья
+  com.ss.android.ugc.aweme.feed.model.FeedItemList  getFetchType() getItems() preloadAds setItems(List)
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeedList  getItems() getLastViewData() setItems(List) setLastViewData(LastViewData)
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeed  getAweme() getFeedType()
+  com.ss.android.ugc.aweme.follow.LastViewData  index lastViewHint new(int,String)
+  com.ss.android.ugc.aweme.friendstab.api.FriendsFeedResponse  friendFeedData
+  com.ss.android.ugc.aweme.feed.model.friends.FriendsFeed  getAweme() getFeedType()
+
+Что сейчас на экране
+  com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel  LLJLL getActivity() getAwemeList() getCurrentAweme()
+  com.ss.android.ugc.aweme.feed.controller.PlayerController  LJJIIJ()
+  com.ss.android.ugc.feed.platform.panel.playbutton.PlayButtonComponentTemp  Bh0()
+  com.ss.android.ugc.aweme.utils.ActivityStack  getTopActivity() isAppBackGround()
+  com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage  aweme
+
+Надпись тем же шрифтом, что у TikTok
+  com.bytedance.tux.input.TuxTextView  new(Context) setTuxFont(int)
+
+Анкета, по которой TikTok при запуске решает, какая у телефона страна. Мод заполняет её заново
+  com.bytedance.i18n.region.network.model.RequestModel  new(String,String,String,String,String,String,String,Integer,AppStoreInfo,VpnProxyInfo,int,String,long,LocationSdkRequestModel,List) appStoreInfo locale locationSdkRequestModel scene simInfo systemLanguage systemRegion timestamp timezone timezoneType triggerMsgId vpnProxyInfo
+  com.bytedance.i18n.region.network.model.AppStoreInfo  new(String,boolean,boolean) countryCode hasGms isCache
+  com.bytedance.i18n.region.network.model.SimInfoModel  new(String,String,String,String,boolean,List) types
+
+
+# Что лежит в APK
+
+[Файлы внутри APK]
+
+Установщик: код, картинки, адреса и чужие лицензии
+  AndroidManifest.xml  данные
+  resources.arsc  данные
+  res/drawable/ic_front.xml  данные
+  res/mipmap-anydpi-v26/ic_launcher.xml  данные
+  classes.dex  код Android
+  assets/THIRD-PARTY.txt  данные
+  assets/recipe.txt  данные
+
+Мод, который установщик вписывает в TikTok
+  assets/mod.zip  архив
+  mod.zip/add/classes58.dex  код Android
+
+Отличия файлов TikTok в моде от настоящих. Здесь только их имена: что внутри, показывает mod/check.py, он собирает из них готовый TikTok
+и составляет список команд docs/changes.txt, а команды разобраны выше
+  mod.zip/diff/AndroidManifest.xml  данные
+  mod.zip/diff/classes.dex  данные
+  mod.zip/diff/classes2.dex  данные
+  mod.zip/diff/classes3.dex  данные
+  mod.zip/diff/classes4.dex  данные
+  mod.zip/diff/classes5.dex  данные
+  mod.zip/diff/classes7.dex  данные
+  mod.zip/diff/classes28.dex  данные
+  mod.zip/diff/classes32.dex  данные
+  mod.zip/diff/classes39.dex  данные
+  mod.zip/diff/classes40.dex  данные
+
+Нейросеть и библиотека для неё. С оригиналами их байт в байт сравнивает mod/check.py
+  mod.zip/add/assets/adskip/find.onnx  данные
+  mod.zip/add/assets/adskip/read.onnx  данные
+  mod.zip/add/assets/adskip/chars.json  данные
+  mod.zip/add/assets/adskip/build.txt  данные
+  mod.zip/add/lib/arm64-v8a/libonnxruntime.so  родная библиотека
+  mod.zip/add/lib/arm64-v8a/libonnxruntime4j_jni.so  родная библиотека
+
+[Манифест установщика]
+
+Поставить собранный TikTok и удалить прежний. И то и другое Android делает, только когда человек согласился
+  uses-permission android.permission.REQUEST_INSTALL_PACKAGES
+  uses-permission android.permission.REQUEST_DELETE_PACKAGES
+  package com.zhiliaoapp.musically
+
+Скачать TikTok
+  uses-permission android.permission.INTERNET
+  uses-permission android.permission.ACCESS_NETWORK_STATE
+
+Собирать мод в фоне, пока экран погас, и показывать, сколько осталось
+  uses-permission android.permission.FOREGROUND_SERVICE
+  uses-permission android.permission.FOREGROUND_SERVICE_DATA_SYNC
+  uses-permission android.permission.WAKE_LOCK
+  uses-permission android.permission.POST_NOTIFICATIONS
+  service app.adskip.setup.Work
+  receiver app.adskip.setup.Answer
+
+Единственный экран установщика и значок на рабочем столе
+  activity app.adskip.setup.Main
+  activity-alias app.adskip.setup.Space
+  action android.intent.action.MAIN
+  category android.intent.category.LAUNCHER
+
+[Адреса]
+
+Мод: ссылка на ролик для жалобы на рекламу, отправляет её человек сам. Адрес на http:// мод меняет на https://
+  http://
+  https://www.tiktok.com
+
+TikTok с APKPure и страница, где его можно скачать руками
+  https://d.apkpure.com
+  https://d.apkpure.net
+  https://apkpure.com
+
+Страница мода
+  https://github.com
+
+[Методы ONNX Runtime]
+
+Библиотека запускает нейросеть. Это методы, которые написаны на C++ и лежат в libonnxruntime4j_jni.so, сами файлы сравнивает mod/check.py
+  ai.onnxruntime.OnnxMap  close(long,long) getDoubleValues(long,long,long) getFloatValues(long,long,long) getLongKeys(long,long,long) getLongValues(long,long,long) getStringKeys(long,long,long) getStringValues(long,long,long)
+  ai.onnxruntime.OnnxRuntime  getAvailableProviders(long) initialiseAPIBase(int) initialiseCompileAPIBase(long) initialiseTrainingAPIBase(long,int) initialiseVersion()
+  ai.onnxruntime.OnnxSequence  close(long,long) getMaps(long,long,long) getTensors(long,long,long)
+  ai.onnxruntime.OnnxSparseTensor  close(long,long) createCSRCSparseTensorFromBuffer(long,long,Buffer,int,long,Buffer,int,long,Buffer,int,long[],long[],int) createSparseTensorFromBuffer(long,long,Buffer,int,long,Buffer,int,long[],long[],long[],int,int) getIndicesBuffer(long,long) getIndicesShape(long,long) getInnerIndicesBuffer(long,long) getInnerIndicesShape(long,long) getValuesBuffer(long,long) getValuesShape(long,long)
+  ai.onnxruntime.OnnxTensor  close(long,long) createString(long,long,String) createStringTensor(long,long,Object[],long[]) createTensorFromBuffer(long,long,Buffer,int,long,long[],int) getBool(long,long) getBuffer(long,long) getByte(long,long,int) getDouble(long,long) getFloat(long,long,int) getInt(long,long,int) getLong(long,long,int) getShort(long,long,int) getString(long,long) getStringArray(long,long,String[])
+  ai.onnxruntime.OrtAllocator  closeAllocator(long,long)
+  ai.onnxruntime.OrtEnvironment  close(long,long) createHandle(long,int,String) createHandle(long,int,String,long) getDefaultAllocator(long) getEpDevices(long,long) getModelCompatibilityForEpDevices(long,long[],String) registerExecutionProviderLibrary(long,long,String,String) setTelemetry(long,long,boolean) unregisterExecutionProviderLibrary(long,long,String)
+  ai.onnxruntime.OrtEnvironment$ThreadingOptions  closeThreadingOptions(long,long) createThreadingOptions(long) setGlobalDenormalAsZero(long,long) setGlobalInterOpNumThreads(long,long,int) setGlobalIntraOpNumThreads(long,long,int) setGlobalSpinControl(long,long,int)
+  ai.onnxruntime.OrtEpDevice  getDeviceHandle(long,long) getEpMetadata(long,long) getEpName(long,long) getEpOptions(long,long) getEpVendor(long,long)
+  ai.onnxruntime.OrtHardwareDevice  getDeviceId(long,long) getDeviceType(long,long) getMetadata(long,long) getVendor(long,long) getVendorId(long,long)
+  ai.onnxruntime.OrtLoraAdapter  close(long,long) createLoraAdapter(long,String,long) createLoraAdapterFromArray(long,byte[],long) createLoraAdapterFromBuffer(long,ByteBuffer,int,int,long)
+  ai.onnxruntime.OrtModelCompilationOptions  close(long,long) compileModel(long,long,long,long) createFromSessionOptions(long,long,long,long) setCompilationFlags(long,long,long,int) setEpContextEmbedMode(long,long,long,boolean) setInputModelFromBuffer(long,long,long,ByteBuffer,long,long) setInputModelPath(long,long,long,String) setOutputExternalInitializersPath(long,long,long,String,long) setOutputModelPath(long,long,long,String)
+  ai.onnxruntime.OrtSession  closeSession(long,long) constructMetadata(long,long,long) createSession(long,long,ByteBuffer,int,int,long) createSession(long,long,String,long) createSession(long,long,byte[],long) endProfiling(long,long,long) getInputInfo(long,long,long) getInputNames(long,long,long) getNumInputs(long,long) getNumOutputs(long,long) getOutputInfo(long,long,long) getOutputNames(long,long,long) getProfilingStartTimeInNs(long,long) run(long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long)
+  ai.onnxruntime.OrtSession$RunOptions  addActiveLoraAdapter(long,long,long) addRunConfigEntry(long,long,String,String) close(long,long) createRunOptions(long) getLogLevel(long,long) getLogVerbosityLevel(long,long) getRunTag(long,long) setLogLevel(long,long,int) setLogVerbosityLevel(long,long,int) setRunTag(long,long,String) setTerminate(long,long,boolean)
+  ai.onnxruntime.OrtSession$SessionOptions  addACL(long,long,boolean) addCPU(long,long,int) addCUDA(long,long,int) addCUDAV2(long,long,long) addConfigEntry(long,long,String,String) addCoreML(long,long,int) addDirectML(long,long,int) addDnnl(long,long,int) addExecutionProvider(long,long,String,String[],String[]) addExecutionProvider(long,long,long,long[],String[],String[]) addExternalInitializers(long,long,String[],long[]) addFreeDimensionOverrideByName(long,long,String,long) addInitializer(long,long,String,long) addNnapi(long,long,int) addOpenVINO(long,long,String) addROCM(long,long,int) addTensorrt(long,long,int) addTensorrtV2(long,long,long) addTvm(long,long,String) closeCustomLibraries(long[]) closeOptions(long,long) createOptions(long) disablePerSessionThreads(long,long) disableProfiling(long,long) enableProfiling(long,long,String) registerCustomOpLibrary(long,long,String) registerCustomOpsUsingFunction(long,long,String) setCPUArenaAllocator(long,long,boolean) setDeterministicCompute(long,long,boolean) setExecutionMode(long,long,int) setInterOpNumThreads(long,long,int) setIntraOpNumThreads(long,long,int) setLoggerId(long,long,String) setMemoryPatternOptimization(long,long,boolean) setOptimizationLevel(long,long,int) setOptimizationModelFilePath(long,long,String) setSessionLogLevel(long,long,int) setSessionLogVerbosityLevel(long,long,int)
+  ai.onnxruntime.OrtTrainingSession  closeSession(long,long) createTrainingSession(long,long,long,long,long,String,String,String) evalStep(long,long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long) exportModelForInference(long,long,long,String,long,String[]) getEvalInputNames(long,long,long,long) getEvalOutputNames(long,long,long,long) getLearningRate(long,long,long) getTrainInputNames(long,long,long,long) getTrainOutputNames(long,long,long,long) lazyResetGrad(long,long,long) optimizerStep(long,long,long,long) registerLinearLRScheduler(long,long,long,long,long,float) schedulerStep(long,long,long) setLearningRate(long,long,long,float) setSeed(long,long,long) trainStep(long,long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long)
+  ai.onnxruntime.OrtTrainingSession$OrtCheckpointState  addProperty(long,long,long,String,String) addProperty(long,long,long,String,float) addProperty(long,long,long,String,int) close(long,long) getFloatProperty(long,long,long,long,String) getIntProperty(long,long,long,long,String) getStringProperty(long,long,long,long,String) loadCheckpoint(long,long,String) saveCheckpoint(long,long,long,String,boolean)
+  ai.onnxruntime.providers.OrtCUDAProviderOptions  applyToNative(long,long,String[],String[]) close(long,long) create(long)
+  ai.onnxruntime.providers.OrtTensorRTProviderOptions  applyToNative(long,long,String[],String[]) close(long,long) create(long)
+
+[Остальное из Android и Java]
+
+# Опасные вызовы названы выше, каждый со своим местом. Здесь всё прочее. Метод, которого тут нет, даже с тем же именем и другими параметрами, делает проверку красной
+
+Экран установщика, карточка мода в профиле, надписи, уведомление и сведения о самом приложении
+  android.app.Activity  checkSelfPermission(String) extends getApplicationContext() getPackageManager() getPackageName() getResources() getSystemService(Class) getWindow() hasWindowFocus() isDestroyed() isFinishing() new() onCreate(Bundle) onPause() onResume() onSaveInstanceState(Bundle) runOnUiThread(Runnable) setContentView(View)
+  android.app.ActivityManager$MemoryInfo  availMem new() totalMem
+  android.app.ActivityManager$RunningAppProcessInfo  pid uid
+  android.app.AlertDialog$Builder  new(Context) setMessage(CharSequence) setPositiveButton(CharSequence,DialogInterface$OnClickListener) show()
+  android.app.Dialog  dismiss() getWindow() new(Context) requestWindowFeature(int) setContentView(View) setOnDismissListener(DialogInterface$OnDismissListener) show()
+  android.app.Notification$BigTextStyle  bigText(CharSequence) new()
+  android.app.Notification$Builder  build() new(Context,String) setAutoCancel(boolean) setContentIntent(PendingIntent) setContentText(CharSequence) setContentTitle(CharSequence) setOngoing(boolean) setOnlyAlertOnce(boolean) setProgress(int,int,boolean) setSmallIcon(int) setStyle(Notification$Style)
+  android.app.NotificationChannel  new(String,CharSequence,int)
+  android.app.NotificationManager  cancel(int) createNotificationChannel(NotificationChannel) notify(int,Notification)
+  android.app.Service  extends getSystemService(Class) new() startForeground(int,Notification) startForeground(int,Notification,int) stopSelf()
+  android.content.ActivityNotFoundException  new(String)
+  android.content.ContentValues  clear() new() put(String,Integer) put(String,String)
+  android.content.Context  checkSelfPermission(String) getApplicationContext() getAssets() getPackageManager() getPackageName() getResources() getSystemService(Class) getSystemService(String)
+  android.content.ContextWrapper  getBaseContext()
+  android.content.DialogInterface$OnDismissListener  implements
+  android.content.Intent  addCategory(String) addFlags(int) createChooser(Intent,CharSequence) getComponent() getData() getIntExtra(String,int) getPackage() getParcelableExtra(String) getStringExtra(String) hasExtra(String) makeRestartActivityTask(ComponentName) putExtra(String,Parcelable) putExtra(String,String) putExtra(String,boolean)
+  android.content.SharedPreferences  edit() getBoolean(String,boolean) getInt(String,int) getLong(String,long) getString(String,String)
+  android.content.SharedPreferences$Editor  apply() commit() putBoolean(String,boolean) putInt(String,int) putLong(String,long) putString(String,String) remove(String)
+  android.content.pm.ApplicationInfo  flags nativeLibraryDir sourceDir splitSourceDirs
+  android.content.pm.PackageInfo  lastUpdateTime signingInfo versionName
+  android.content.pm.Signature  toByteArray()
+  android.content.pm.SigningInfo  getApkContentsSigners()
+  android.content.res.AssetFileDescriptor  close() getFileDescriptor() getLength() getStartOffset()
+  android.content.res.AssetManager  open(String) open(String,int) openFd(String)
+  android.content.res.ColorStateList  valueOf(int)
+  android.content.res.Resources  getDisplayMetrics() getSystem()
+  android.graphics.Bitmap  compress(Bitmap$CompressFormat,int,OutputStream) copyPixelsToBuffer(Buffer) recycle()
+  android.graphics.Bitmap$CompressFormat  JPEG
+  android.graphics.BitmapFactory  decodeByteArray(byte[],int,int)
+  android.graphics.Rect  height() left new() new(int,int,int,int) top width()
+  android.graphics.Typeface  DEFAULT_BOLD create(String,int)
+  android.graphics.YuvImage  compressToJpeg(Rect,int,OutputStream) new(byte[],int,int,int,int[])
+  android.graphics.drawable.ColorDrawable  new(int)
+  android.graphics.drawable.Drawable  getConstantState()
+  android.graphics.drawable.Drawable$ConstantState  newDrawable()
+  android.graphics.drawable.GradientDrawable  new() new(GradientDrawable$Orientation,int[]) setColor(int) setCornerRadii(float[]) setCornerRadius(float) setStroke(int,int)
+  android.graphics.drawable.GradientDrawable$Orientation  TL_BR
+  android.graphics.drawable.StateListDrawable  addState(int[],Drawable) new() setExitFadeDuration(int)
+  android.text.SpannableString  length() new(CharSequence) setSpan(Object,int,int,int)
+  android.text.TextPaint  measureText(String)
+  android.text.TextUtils$TruncateAt  END
+  android.text.style.RelativeSizeSpan  new(float)
+  android.view.View  animate() findViewById(int) getBackground() getContext() getGlobalVisibleRect(Rect) getLayoutParams() getParent() getTag() getTag(int) getVisibility() hasWindowFocus() isShown() new(Context) setAlpha(float) setBackground(Drawable) setBackgroundColor(int) setLayoutParams(ViewGroup$LayoutParams)
+  android.view.View$OnAttachStateChangeListener  implements
+  android.view.View$OnClickListener  implements
+  android.view.View$OnLayoutChangeListener  implements
+  android.view.ViewGroup  addView(View,ViewGroup$LayoutParams) getChildAt(int) getChildCount() removeView(View)
+  android.view.ViewGroup$LayoutParams  width
+  android.view.ViewPropertyAnimator  alpha(float) setDuration(long)
+  android.view.Window  addFlags(int) clearFlags(int) getDecorView() setBackgroundDrawable(Drawable) setDimAmount(float) setGravity(int) setLayout(int,int) setWindowAnimations(int)
+  android.widget.Button  new(Context) setAllCaps(boolean) setBackground(Drawable) setMinHeight(int) setOnClickListener(View$OnClickListener) setText(CharSequence) setTextColor(int) setTextSize(float) setVisibility(int)
+  android.widget.FrameLayout  addView(View,ViewGroup$LayoutParams) new(Context) setOnClickListener(View$OnClickListener)
+  android.widget.FrameLayout$LayoutParams  new(int,int,int) topMargin
+  android.widget.LinearLayout  addOnAttachStateChangeListener(View$OnAttachStateChangeListener) addOnLayoutChangeListener(View$OnLayoutChangeListener) addView(View) addView(View,ViewGroup$LayoutParams) addView(View,int,ViewGroup$LayoutParams) getChildAt(int) getChildCount() getContext() indexOfChild(View) new(Context) post(Runnable) removeAllViews() removeView(View) setBackground(Drawable) setClipToOutline(boolean) setGravity(int) setMinimumHeight(int) setOnClickListener(View$OnClickListener) setOrientation(int) setPadding(int,int,int,int) setTag(Object) setTag(int,Object)
+  android.widget.LinearLayout$LayoutParams  leftMargin new(ViewGroup$LayoutParams) new(ViewGroup$MarginLayoutParams) new(int,int) new(int,int,float) rightMargin setMargins(int,int,int,int) topMargin
+  android.widget.ProgressBar  new(Context) new(Context,AttributeSet,int) setIndeterminate(boolean) setIndeterminateTintList(ColorStateList) setProgress(int) setVisibility(int)
+  android.widget.ScrollView  addView(View) new(Context) setBackgroundColor(int) setFillViewport(boolean) setFitsSystemWindows(boolean)
+  android.widget.TextView  getCurrentTextColor() getGravity() getLetterSpacing() getMeasuredWidth() getPaddingBottom() getPaddingLeft() getPaddingRight() getPaddingTop() getPaint() getRootView() getTextSize() getWidth() measure(int,int) new(Context) setBackground(Drawable) setClickable(boolean) setEllipsize(TextUtils$TruncateAt) setGravity(int) setLetterSpacing(float) setLineSpacing(float,float) setMaxLines(int) setMaxWidth(int) setMinHeight(int) setMinWidth(int) setOnClickListener(View$OnClickListener) setPadding(int,int,int,int) setSingleLine() setText(CharSequence) setTextColor(int) setTextSize(float) setTextSize(int,float) setTypeface(Typeface)
+  android.widget.Toast  makeText(Context,CharSequence,int) show()
+
+Чтение видео и звука: мод ищет в них рекламу, а скачанный ролик сохраняет
+  android.media.Image  close() getCropRect() getPlanes()
+  android.media.Image$Plane  getBuffer() getPixelStride() getRowStride()
+  android.media.MediaCodec  configure(MediaFormat,Surface,MediaCrypto,int) createByCodecName(String) dequeueInputBuffer(long) dequeueOutputBuffer(MediaCodec$BufferInfo,long) flush() getInputBuffer(int) getOutputImage(int) queueInputBuffer(int,int,int,long,int) release() releaseOutputBuffer(int,boolean) start()
+  android.media.MediaCodec$BufferInfo  flags new() presentationTimeUs size
+  android.media.MediaCodecInfo  getCapabilitiesForType(String) getName() getSupportedTypes() isEncoder()
+  android.media.MediaCodecInfo$CodecCapabilities  isFormatSupported(MediaFormat)
+  android.media.MediaCodecList  getCodecInfos() new(int)
+  android.media.MediaDataSource  extends new()
+  android.media.MediaExtractor  advance() getSampleTime() getTrackCount() getTrackFormat(int) new() readSampleData(ByteBuffer,int) release() seekTo(long,int) selectTrack(int)
+  android.media.MediaFormat  containsKey(String) createVideoFormat(String,int,int) getFloat(String) getInteger(String) getLong(String) getString(String) getValueTypeForKey(String) removeKey(String) setInteger(String,int)
+  android.media.MediaScannerConnection  scanFile(Context,String[],String[],MediaScannerConnection$OnScanCompletedListener)
+  android.media.MediaScannerConnection$OnScanCompletedListener  implements
+
+Время, очередь дел, свободное место, размеры экрана и журнал Android
+  android.icu.util.TimeZone  getRegion(String)
+  android.os.Build$VERSION  RELEASE SDK_INT
+  android.os.Bundle  getBoolean(String) putBoolean(String,boolean)
+  android.os.Handler  new(Looper) post(Runnable) postDelayed(Runnable,long) removeCallbacks(Runnable) removeCallbacksAndMessages(Object)
+  android.os.HandlerThread  getLooper() new(String) start()
+  android.os.Looper  getMainLooper() myLooper()
+  android.os.PowerManager  getCurrentThermalStatus() isPowerSaveMode() newWakeLock(int,String)
+  android.os.PowerManager$WakeLock  acquire(long) isHeld() release() setReferenceCounted(boolean)
+  android.os.Process  killProcess(int) myPid() myUid() setThreadPriority(int)
+  android.os.SystemClock  elapsedRealtime() sleep(long) uptimeMillis()
+  android.os.storage.StorageManager  UUID_DEFAULT allocateBytes(UUID,long) getAllocatableBytes(UUID)
+  android.system.StructStat  st_blocks
+  android.util.DisplayMetrics  density widthPixels
+  android.util.Log  e(String,String,Throwable) i(String,String) w(String,String) w(String,String,Throwable)
+  android.util.TypedValue  applyDimension(int,float,DisplayMetrics)
+
+Разбор адреса и вид сети: платная она или нет и включён ли VPN
+  android.net.NetworkCapabilities  hasCapability(int) hasTransport(int)
+  android.net.Uri  parse(String)
+  android.net.Uri$Builder  appendPath(String) authority(String) build() new() scheme(String)
+
+Файлы. Какие именно, видно по местам, где они открываются: все они названы выше
+  java.io.BufferedInputStream  new(InputStream,int)
+  java.io.BufferedOutputStream  new(OutputStream,int)
+  java.io.BufferedReader  close() new(Reader) readLine()
+  java.io.ByteArrayInputStream  new(byte[]) new(byte[],int,int)
+  java.io.ByteArrayOutputStream  new() new(int) reset() size() toByteArray() write(byte[],int,int)
+  java.io.Closeable  implements
+  java.io.DataInputStream  new(InputStream) readFully(byte[],int,int) readInt()
+  java.io.EOFException  new() new(String)
+  java.io.File  createTempFile(String,String,File) delete() deleteOnExit() exists() getAbsolutePath() getName() getPath() isDirectory() length() mkdirs() new(File,String) new(String)
+  java.io.FileDescriptor  sync()
+  java.io.FileInputStream  close() getChannel()
+  java.io.FileNotFoundException  new(String)
+  java.io.FileOutputStream  close() write(byte[],int,int)
+  java.io.FilenameFilter  implements
+  java.io.IOException  extends getMessage() new() new(String) new(String,Throwable) new(Throwable)
+  java.io.InputStream  close() read(byte[]) read(byte[],int,int)
+  java.io.InputStreamReader  new(InputStream,Charset)
+  java.io.OutputStream  close() extends flush() new() write(byte[]) write(byte[],int,int)
+  java.io.PrintStream  println(String)
+  java.io.RandomAccessFile  close() getChannel() getFD() seek(long) setLength(long) write(byte[],int,int)
+
+Числа, строки, списки, время и потоки
+  java.lang.AutoCloseable  implements
+  java.lang.Boolean  TRUE TYPE booleanValue() equals(Object) toString() valueOf(boolean)
+  java.lang.Byte  TYPE byteValue() valueOf(byte)
+  java.lang.CharSequence  toString()
+  java.lang.Character  charCount(int) forDigit(int,int) getType(int) isDigit(char) isLetter(char) isLetter(int)
+  java.lang.Class  getComponentType() getName() getResourceAsStream(String) getSimpleName() isArray() isPrimitive()
+  java.lang.Comparable  implements
+  java.lang.Double  TYPE compare(double,double) doubleValue() isNaN(double) parseDouble(String) valueOf(double)
+  java.lang.Enum  extends new(String,int) ordinal() toString() valueOf(Class,String)
+  java.lang.Exception  extends getCause() getMessage() new(String) new(String,Throwable,boolean,boolean)
+  java.lang.Float  TYPE floatToIntBits(float) floatValue() intBitsToFloat(int) parseFloat(String) valueOf(float)
+  java.lang.IllegalArgumentException  new(String)
+  java.lang.IllegalStateException  new(String) new(String,Throwable) new(Throwable)
+  java.lang.Integer  TYPE compare(int,int) intValue() parseInt(String) parseInt(String,int) sum(int,int) valueOf(int)
+  java.lang.InterruptedException  new()
+  java.lang.Iterable  implements iterator()
+  java.lang.Long  TYPE bitCount(long) compare(long,long) longValue() parseLong(String) toString(long) valueOf(long)
+  java.lang.Math  abs(double) abs(float) abs(int) abs(long) ceil(double) floor(double) max(double,double) max(float,float) max(int,int) max(long,long) min(double,double) min(float,float) min(int,int) min(long,long) round(double) round(float) sqrt(double)
+  java.lang.Object  equals(Object) getClass() new() notifyAll() toString() wait() wait(long)
+  java.lang.Runnable  implements run()
+  java.lang.Runtime  addShutdownHook(Thread) freeMemory() getRuntime() maxMemory() totalMemory()
+  java.lang.RuntimeException  new(String) new(String,Throwable)
+  java.lang.Short  TYPE shortValue() valueOf(short)
+  java.lang.String  charAt(int) codePointAt(int) concat(String) contains(CharSequence) contentEquals(CharSequence) endsWith(String) equals(Object) equalsIgnoreCase(String) format(Locale,String,Object[]) getBytes(Charset) hashCode() indexOf(int) isEmpty() join(CharSequence,CharSequence[]) lastIndexOf(int) length() matches(String) new(byte[],Charset) new(byte[],int,int,Charset) new(char[]) replace(CharSequence,CharSequence) replace(char,char) replaceAll(String,String) split(String) split(String,int) startsWith(String) startsWith(String,int) substring(int) substring(int,int) toCharArray() toLowerCase() toLowerCase(Locale) toUpperCase(Locale) trim() valueOf(Object)
+  java.lang.StringBuilder  append(Object) append(String) append(boolean) append(char) append(double) append(float) append(int) append(long) appendCodePoint(int) charAt(int) length() new() new(String) new(int) setLength(int) substring(int,int) toString()
+  java.lang.System  arraycopy(Object,int,Object,int,int) currentTimeMillis() err getProperty(String) getProperty(String,String) identityHashCode(Object) mapLibraryName(String) nanoTime()
+  java.lang.Thread  currentThread() interrupt() interrupted() new(Runnable) new(Runnable,String) sleep(long) start()
+  java.lang.Throwable  addSuppressed(Throwable) getCause() getMessage() getStackTrace()
+  java.lang.ref.WeakReference  get() new(Object)
+  java.lang.reflect.Array  get(Object,int) getLength(Object) newInstance(Class,int[])
+  java.lang.reflect.Method  getDeclaringClass() getName() getParameterTypes() getReturnType()
+  java.nio.Buffer  capacity() isDirect() position() position(int) remaining() rewind()
+  java.nio.ByteBuffer  allocate(int) allocateDirect(int) asDoubleBuffer() asFloatBuffer() asIntBuffer() asLongBuffer() asShortBuffer() capacity() clear() duplicate() get() get(byte[]) get(byte[],int,int) get(int) hasRemaining() isDirect() order(ByteOrder) position() position(int) put(ByteBuffer) put(byte) put(byte[]) put(int,byte) remaining() rewind() wrap(byte[]) wrap(byte[],int,int)
+  java.nio.ByteOrder  LITTLE_ENDIAN nativeOrder()
+  java.nio.DoubleBuffer  allocate(int) capacity() duplicate() get(double[]) put(DoubleBuffer) put(double[]) put(int,double) rewind()
+  java.nio.FloatBuffer  allocate(int) array() arrayOffset() capacity() clear() duplicate() flip() get(float[]) get(int) hasArray() position() put(FloatBuffer) put(float[]) put(float[],int,int) put(int,float) remaining() rewind()
+  java.nio.IntBuffer  allocate(int) capacity() duplicate() get(int[]) put(IntBuffer) put(int,int) put(int[]) remaining() rewind()
+  java.nio.LongBuffer  allocate(int) capacity() duplicate() get(long[]) get(long[],int,int) position(int) put(LongBuffer) put(int,long) put(long[]) remaining() rewind()
+  java.nio.ShortBuffer  allocate(int) capacity() duplicate() get(int) get(short[]) position() put(ShortBuffer) put(int,short) put(short[]) remaining() rewind()
+  java.nio.channels.FileChannel  map(FileChannel$MapMode,long,long) read(ByteBuffer,long) write(ByteBuffer,long)
+  java.nio.channels.FileChannel$MapMode  READ_ONLY
+  java.nio.charset.StandardCharsets  ISO_8859_1 US_ASCII UTF_8
+  java.nio.file.Path  resolve(String) toFile() toString()
+  java.nio.file.Paths  get(String,String[])
+  java.text.SimpleDateFormat  format(Date) new(String,Locale)
+  java.util.ArrayDeque  addFirst(Object) iterator() new() removeLast() size()
+  java.util.ArrayList  add(Object) addAll(Collection) get(int) isEmpty() iterator() new() new(Collection) new(int) size() toArray(Object[])
+  java.util.Arrays  asList(Object[]) copyOf(Object[],int) copyOf(byte[],int) copyOf(int[],int) copyOf(long[],int) equals(byte[],byte[]) fill(Object[],Object) fill(boolean[],boolean) fill(double[],double) fill(int[],int) fill(long[],int,int,long) stream(Object[]) stream(double[]) stream(long[]) toString(double[]) toString(int[]) toString(long[])
+  java.util.Collection  iterator()
+  java.util.Collections  EMPTY_LIST EMPTY_MAP EMPTY_SET singletonList(Object) singletonMap(Object,Object) sort(List) unmodifiableList(List) unmodifiableMap(Map) unmodifiableSet(Set)
+  java.util.Comparator  implements
+  java.util.Date  new() new(long)
+  java.util.EnumSet  add(Object) clone() iterator() noneOf(Class)
+  java.util.HashMap  new() new(Map) new(int) put(Object,Object)
+  java.util.HashSet  new() new(Collection)
+  java.util.IdentityHashMap  new()
+  java.util.Iterator  hasNext() next() remove()
+  java.util.LinkedHashMap  extends get(Object) new() new(int) new(int,float,boolean) put(Object,Object) size()
+  java.util.LinkedHashSet  new() new(Collection)
+  java.util.List  add(Object) add(int,Object) addAll(Collection) clear() contains(Object) equals(Object) get(int) indexOf(Object) isEmpty() iterator() remove(Object) remove(int) removeIf(Predicate) size() sort(Comparator) subList(int,int) toArray(Object[])
+  java.util.Locale  ENGLISH ROOT new(String)
+  java.util.Map  clear() computeIfAbsent(Object,Function) containsKey(Object) entrySet() equals(Object) get(Object) getOrDefault(Object,Object) isEmpty() keySet() merge(Object,Object,BiFunction) put(Object,Object) putAll(Map) remove(Object) remove(Object,Object) size() values()
+  java.util.Map$Entry  getKey() getValue()
+  java.util.Objects  hash(Object[]) requireNonNull(Object) requireNonNull(Object,String)
+  java.util.Optional  empty() get() isPresent() of(Object) ofNullable(Object)
+  java.util.Set  add(Object) addAll(Collection) clear() contains(Object) isEmpty() iterator() remove(Object) removeIf(Predicate) size() stream()
+  java.util.TimeZone  getDefault() getID()
+  java.util.TreeSet  new(Collection)
+  java.util.concurrent.CountDownLatch  await(long,TimeUnit) countDown() new(int)
+  java.util.concurrent.LinkedBlockingQueue  new()
+  java.util.concurrent.PriorityBlockingQueue  add(Object) iterator() new() poll() remove(Object) take()
+  java.util.concurrent.ThreadFactory  implements
+  java.util.concurrent.ThreadPoolExecutor  allowCoreThreadTimeOut(boolean) execute(Runnable) new(int,int,long,TimeUnit,BlockingQueue,ThreadFactory)
+  java.util.concurrent.TimeUnit  SECONDS
+  java.util.function.BiFunction  implements
+  java.util.function.BooleanSupplier  getAsBoolean() implements
+  java.util.function.Function  implements
+  java.util.function.IntConsumer  accept(int) implements
+  java.util.function.LongConsumer  accept(long) implements
+  java.util.function.Predicate  implements
+  java.util.function.Supplier  get() implements
+  java.util.logging.Level  FINE WARNING
+  java.util.logging.Logger  getLogger(String) log(Level,String) log(Level,String,Throwable) warning(String)
+  java.util.regex.Matcher  find() group(int) matches()
+  java.util.regex.Pattern  compile(String) matcher(CharSequence)
+  java.util.stream.Collectors  joining(CharSequence) joining(CharSequence,CharSequence,CharSequence)
+  java.util.stream.DoubleStream  boxed()
+  java.util.stream.LongStream  boxed()
+  java.util.stream.Stream  collect(Collector) map(Function) toArray()
+  java.util.zip.CRC32  getValue() new() update(byte[],int,int)
+  java.util.zip.Inflater  end() inflate(byte[],int,int) new(boolean) setInput(byte[])
+  java.util.zip.InflaterInputStream  new(InputStream,Inflater)
+  java.util.zip.ZipEntry  new(String)
+  java.util.zip.ZipOutputStream  close() closeEntry() new(OutputStream) putNextEntry(ZipEntry) setLevel(int) write(byte[])
+  org.json.JSONArray  getString(int) length() new(String)
+
+Подпись мода и отпечатки файлов
+  java.security.GeneralSecurityException  new(String) new(String,Throwable)
+  java.security.KeyPairGenerator  generateKeyPair() getInstance(String,String) initialize(AlgorithmParameterSpec)
+  java.security.MessageDigest  digest() digest(byte[]) getInstance(String) update(byte) update(byte[]) update(byte[],int,int)
+  java.security.PrivateKey  getAlgorithm()
+  java.security.PublicKey  getEncoded()
+  java.security.Signature  getInstance(String) initSign(PrivateKey) sign() update(byte[])
+  java.security.UnrecoverableKeyException  new(String)
+  java.security.cert.X509Certificate  getEncoded() getPublicKey()
+  javax.security.auth.x500.X500Principal  new(String)
