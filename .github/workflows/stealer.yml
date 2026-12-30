@@ -7,6 +7,7 @@ on:
   # При каждом выпуске эту проверку запускает release.yml
   workflow_dispatch:
   push:
+    branches: ['**']  # без этого запуск пошёл бы и от каждой новой метки
     paths: [mod/calls.py, mod/stealer.py, mod/stealer.txt, mod/stealer_test.py, .github/workflows/stealer.yml]
 
 permissions:

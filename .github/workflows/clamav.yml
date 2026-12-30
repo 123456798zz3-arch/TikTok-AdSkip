@@ -3,10 +3,10 @@
 name: Антивирус ClamAV
 
 on:
+  # При каждом выпуске эту проверку запускает release.yml
   workflow_dispatch:
-  release:
-    types: [published]
   push:
+    branches: ['**']  # без этого запуск пошёл бы и от каждой новой метки
     paths: [mod/clamav.py, .github/workflows/clamav.yml]
 
 permissions:

@@ -11,6 +11,7 @@ on:
   release:
     types: [published]
   push:
+    branches: ['**']  # без этого запуск пошёл бы и от каждой новой метки
     paths: [mod/virustotal.py, mod/virustotal_test.py, .github/workflows/virustotal.yml]
 
 permissions:
@@ -78,6 +79,8 @@ jobs:
         run: python3 mod/virustotal.py show "$TAG"
       - name: Чем кончилось
         if: needs.scan.outputs.state != 'clean'
+        env:
+          WHERE: ${{ github.event_name == 'push' && 'в итоге этого запуска, описание релиза не менялось' || 'в описании релиза' }}
         run: |
-          echo '::error title=VirusTotal::Антивирус сработал или проверка не завершена, подробности в описании релиза. Чтобы проверить ещё раз, нажми Re-run all jobs'
+          echo "::error title=VirusTotal::Антивирус сработал или проверка не завершена, подробности $WHERE. Чтобы проверить ещё раз, нажми Re-run all jobs"
           exit 1

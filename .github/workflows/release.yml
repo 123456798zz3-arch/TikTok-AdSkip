@@ -4,8 +4,9 @@ name: Проверки нового выпуска
 
 on:
   release:
-    types: [published]
+    types: [released]  # предварительный выпуск не считается: пока он такой, все скачивают прежний APK
   push:
+    branches: ['**']  # без этого запуск пошёл бы и от каждой новой метки
     paths: [.github/workflows/release.yml]
 
 # Права только на запуск проверок. Ни код, ни релизы это задание изменить не может
@@ -14,9 +15,9 @@ permissions:
 
 jobs:
   start:
-    name: Запустить проверки
+    name: Запустить проверки и дождаться
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -26,4 +27,25 @@ jobs:
     steps:
       - name: Запустить
         run: |
-          for check in $CHECKS; do gh workflow run "$check" --ref "$BRANCH"; done
+          for check in $CHECKS; do
+            id=$(gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' "repos/$GH_REPO/actions/workflows/$check/dispatches" -f ref="$BRANCH" --jq .workflow_run_id)
+            echo "$check: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$id"
+            echo "$id" >> runs.txt
+          done
+      # О запуске, который начал сам GitHub, письмо автору не приходит. Поэтому, если проверка не прошла, красным становится и этот
+      - name: Дождаться
+        run: |
+          bad=0
+          while read -r id; do
+            state=
+            until [ "$state" = completed ]; do
+              sleep 30
+              read -r state result name < <(gh api "repos/$GH_REPO/actions/runs/$id" --jq '"\(.status) \(.conclusion) \(.name)"') || true
+            done
+            echo "$name: $result"
+            if [ "$result" != success ]; then
+              echo "::error title=$name::Проверка не прошла: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$id"
+              bad=1
+            fi
+          done < runs.txt
+          exit $bad
