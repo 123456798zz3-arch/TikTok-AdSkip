@@ -1,0 +1,516 @@
+# Всё, что делают мод и установщик из списка, по которому ищет mod/stealer.py, и зачем им это. Проверка красная, если в APK есть хоть что-то
+# сверх написанного здесь или если написанного там больше нет.
+#
+# Строка без отступа: причина. Под ней с отступом: место в коде, сам вызов и сколько раз он там стоит, если не один.
+# Место: класс и метод, начало app.adskip. пропущено. Две двоеточия вместо метода: ссылка вроде phone::getSimOperator, имени у неё нет.
+# Исходники мода лежат в mod/neo/app, установщика в mod/setup/java, методы там называются так же.
+
+
+# Установщик
+
+[classes.dex]
+
+Ключ, которым установщик подписывает мод: неподписанное Android не поставит. Ключ создаётся на телефоне и остаётся в хранилище Android
+  setup.Key.make  new android.security.keystore.KeyGenParameterSpec$Builder("mod", int)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setCertificateSubject(X500Principal)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setDigests(String[])
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setKeySize(int)
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.setSignaturePaddings(String[])
+  setup.Key.make  android.security.keystore.KeyGenParameterSpec$Builder.build()
+  setup.Key.find  java.security.KeyStore.getInstance("AndroidKeyStore")
+  setup.Key.find  java.security.KeyStore.load(KeyStore$LoadStoreParameter)
+  setup.Key.find  java.security.KeyStore.getKey("mod", char[])
+  setup.Key.find  java.security.KeyStore.getCertificate(String)
+
+Надпись на своём же экране: если она уже та, что нужна, установщик её не перерисовывает
+  setup.Main.show  android.widget.TextView.getText()
+  setup.Main.show  android.widget.Button.getText()
+
+Скачивает TikTok. Адреса записаны в assets/recipe.txt, все они есть ниже
+  setup.Install.load  app.adskip.setup.Fetch.run()
+  setup.Fetch.run  new java.net.URL(String)
+  setup.Fetch.run  java.net.URL.openConnection()
+  setup.Fetch.run  java.net.HttpURLConnection.getInputStream()
+  setup.Fetch.run  java.net.HttpURLConnection.disconnect()  ×3
+  setup.Fetch.guard  java.net.HttpURLConnection.disconnect()
+  setup.Fetch.ask  java.net.HttpURLConnection.setConnectTimeout(int)
+  setup.Fetch.ask  java.net.HttpURLConnection.setReadTimeout(int)
+  setup.Fetch.ask  java.net.HttpURLConnection.setUseCaches(boolean)
+  setup.Fetch.ask  java.net.HttpURLConnection.getResponseCode()
+
+Заголовки этих запросов: какой кусок файла нужен, что сжимать его не надо, и название установщика. О телефоне и человеке там ничего нет
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("Range", String)
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("Accept-Encoding", "identity")
+  setup.Fetch.ask  java.net.HttpURLConnection.setRequestProperty("User-Agent", "TikTokAdSkipSetup/1")
+
+С того ли места сервер продолжил прерванную загрузку
+  setup.Fetch.ask  java.net.HttpURLConnection.getHeaderField("Content-Range")
+
+Есть ли сейчас интернет, чтобы понятно сказать, почему не качается
+  setup.Install.load  android.net.ConnectivityManager.getActiveNetwork()
+
+Файл TikTok, пока он качается и пока из него собирается мод: где лежит, сколько уже скачано, запись и чтение
+  setup.Install.file  android.content.Context.getNoBackupFilesDir()
+  setup.Install.used  android.system.Os.stat(String)
+  setup.Install.load  new java.io.RandomAccessFile(File, "rw")
+  setup.Install.make  new java.io.RandomAccessFile(File, "r")
+
+Мод внутри установщика, файл assets/mod.zip
+  setup.Install.make  new java.io.FileInputStream(FileDescriptor)
+
+Файл TikTok, который человек выбрал сам, если скачать не получилось
+  setup.Main.pick  new android.content.Intent("android.intent.action.OPEN_DOCUMENT")
+  setup.Main.pick  android.content.Intent.setType("*/*")
+  setup.Install.load  android.content.Context.getContentResolver()
+  setup.Install.load  android.content.ContentResolver.openInputStream(Uri)
+
+Свои настройки установщика: на каком шаге он остановился, если его закрыли
+  setup.Install.memory  android.content.Context.getSharedPreferences("install", int)
+
+Какой TikTok уже стоит: чей, когда поставлен, вшит ли в прошивку и сколько места освободит
+  setup.Install.signers  android.content.pm.PackageManager.getPackageInfo(String, int)
+  setup.Install.time  android.content.pm.PackageManager.getPackageInfo(String, int)
+  setup.Install.builtin  android.content.pm.PackageManager.getApplicationInfo(String, int)
+  setup.Install.old  android.content.pm.PackageManager.getApplicationInfo(String, int)
+  setup.Install.old  java.io.File.listFiles()
+
+Номер сборки мода, который уже стоит. Он записан в файле внутри мода, код оттуда не запускается
+  setup.Install.build  android.content.Context.createPackageContext(String, int)
+
+Подходит ли процессор телефона
+  setup.Main.ready  android.os.Build.SUPPORTED_ABIS
+
+Обычная установка приложения средствами Android. Ставить ли его, Android спрашивает у человека сам
+  setup.Install.installer  android.content.pm.PackageManager.getPackageInstaller()
+  setup.Install.work  new android.content.pm.PackageInstaller$SessionParams(int)
+  setup.Install.work  android.content.pm.PackageInstaller$SessionParams.setAppPackageName(String)
+  setup.Install.work  android.content.pm.PackageInstaller$SessionParams.setSize(long)
+  setup.Install.work  android.content.pm.PackageInstaller.createSession(PackageInstaller$SessionParams)
+  setup.Install.work  android.content.pm.PackageInstaller.openSession(int)
+  setup.Install.work  android.content.pm.PackageInstaller$Session.setStagingProgress(float)
+  setup.Install.work  android.content.pm.PackageInstaller$Session.close()  ×2
+  setup.Install.make  android.content.pm.PackageInstaller$Session.openWrite("base.apk", long, long)
+  setup.Install.make  android.content.pm.PackageInstaller$Session.fsync(OutputStream)
+  setup.Install.copy  android.content.pm.PackageInstaller$Session.openWrite(String, long, long)
+  setup.Install.copy  android.content.pm.PackageInstaller$Session.fsync(OutputStream)
+  setup.Install.step  android.content.pm.PackageInstaller.getSessionInfo(int)
+  setup.Install.running  android.content.pm.PackageInstaller$SessionInfo.getProgress()
+  setup.Install.resume  android.content.pm.PackageInstaller.getMySessions()
+  setup.Install.resume  android.content.pm.PackageInstaller$SessionInfo.getSessionId()
+  setup.Install.forget  android.content.pm.PackageInstaller.getMySessions()
+  setup.Install.forget  android.content.pm.PackageInstaller$SessionInfo.getSessionId()
+  setup.Install.drop  android.content.pm.PackageInstaller.abandonSession(int)
+  setup.Install.commit  android.content.pm.PackageInstaller.openSession(int)
+  setup.Install.commit  android.content.pm.PackageInstaller$Session.commit(IntentSender)
+  setup.Install.commit  android.content.pm.PackageInstaller$Session.close()  ×2
+
+Ответ Android о том, чем кончилась установка. Приходит только в сам установщик
+  setup.Install.commit  new android.content.Intent(Context, app.adskip.setup.Answer.class)
+  setup.Install.commit  android.content.Intent.setPackage(String)
+  setup.Install.commit  android.app.PendingIntent.getBroadcast(Context, int, Intent, int)
+  setup.Install.commit  android.app.PendingIntent.getIntentSender()
+  setup.Answer  extends android.content.BroadcastReceiver
+  setup.Answer.<init>  new android.content.BroadcastReceiver()
+  setup.Answer.onReceive  android.content.BroadcastReceiver.goAsync()
+  setup.Answer.::  android.content.BroadcastReceiver$PendingResult.finish()
+
+Окна Android, которые открываются по кнопкам: разрешить установку, удалить прежний TikTok, зайти на страницу мода, открыть TikTok
+  setup.Main.go  android.app.Activity.startActivity(Intent)
+  setup.Main.go  android.app.Activity.startActivityForResult(Intent, int)
+  setup.Main.install  android.content.pm.PackageManager.canRequestPackageInstalls()
+  setup.Main.onResume  android.content.pm.PackageManager.canRequestPackageInstalls()
+  setup.Main.ready  new android.content.Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri)
+  setup.Main.ready  new android.content.Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri)
+  setup.Main.remove  new android.content.Intent("android.intent.action.DELETE", Uri)
+  setup.Main.home  new android.content.Intent("android.intent.action.VIEW", Uri)
+  setup.Main.self  new android.content.Intent("android.intent.action.VIEW", Uri)
+  setup.Main.open  android.content.pm.PackageManager.getLaunchIntentForPackage(String)
+
+Работа в фоне и уведомление о том, сколько уже сделано. Запускает установщик только сам себя
+  setup.Main.install  android.app.Activity.requestPermissions(String[], int)
+  setup.Work.start  new android.content.Intent(Context, app.adskip.setup.Work.class)
+  setup.Work.start  android.content.Context.startForegroundService(Intent)
+  setup.Work.open  new android.content.Intent(Context, app.adskip.setup.Main.class)
+  setup.Work.open  android.app.PendingIntent.getActivity(Context, int, Intent, int)
+
+
+# Мод: весь его код внутри TikTok
+
+[mod.zip/add/classes58.dex]
+
+Надписи в меню профиля: мод ищет строку «Кошелёк», чтобы поставить под ней свою карточку, и измеряет, влезает ли надпись. Поля ввода не читает
+  Card.wallet  android.widget.TextView.getText()
+  Card.fit  android.widget.TextView.getText()
+
+Единственное место, где мод открывает соединение. Адреса роликов и субтитров он берёт из ленты TikTok
+  Load.open  new java.net.URL(String)
+  Load.open  java.net.URL.getProtocol()
+  Load.open  java.net.URL.openConnection()
+  Load.open  java.net.HttpURLConnection.setConnectTimeout(int)
+  Load.open  java.net.HttpURLConnection.setReadTimeout(int)
+  Load.open  java.net.HttpURLConnection.setUseCaches(boolean)
+
+Скачивает ролик в память, чтобы найти в нём рекламу: следующий в ленте заранее, а для жалобы тот, на который жалуются
+  Watch.fetch  app.adskip.Load.get(Clip$Source, boolean, BooleanSupplier)
+  Sheet.download  app.adskip.Load.get(Clip$Source, boolean, BooleanSupplier)
+  Load.get  app.adskip.Load.get(String, int, boolean, BooleanSupplier)
+  Load.get  app.adskip.Load.open(String, int, int)
+  Load.get  java.net.HttpURLConnection.getResponseCode()
+  Load.get  java.net.HttpURLConnection.getContentLength()
+  Load.get  java.net.HttpURLConnection.getInputStream()
+  Load.get  java.net.HttpURLConnection.disconnect()  ×3
+  Frames.<init>  android.media.MediaExtractor.setDataSource(MediaDataSource)
+
+Скачивает субтитры ролика: по словам тоже видно рекламу
+  Watch.listen  app.adskip.Load.text(List)
+  Load.text  app.adskip.Load.open(String, int, int)
+  Load.text  java.net.HttpURLConnection.getResponseCode()
+  Load.text  java.net.HttpURLConnection.getInputStream()
+  Load.text  java.net.HttpURLConnection.disconnect()  ×3
+
+Кнопка «Скачать»: ролик или фото качается на телефон, когда человек её нажал
+  Save.take  app.adskip.Fetch.file(List, File, Fetch$Meter, BooleanSupplier)
+  Save.::  app.adskip.Load.open(String, int, int)
+  Fetch.file  app.adskip.Fetch$Door.open(String, int, int)
+  Fetch.file  java.net.HttpURLConnection.getResponseCode()
+  Fetch.file  java.net.HttpURLConnection.getContentLengthLong()
+  Fetch.file  java.net.HttpURLConnection.getInputStream()
+  Fetch.file  java.net.HttpURLConnection.disconnect()  ×4
+
+Заголовки этого запроса: с какого места продолжить и что сжимать не надо. И ответ, с того ли места сервер продолжил
+  Fetch.file  java.net.HttpURLConnection.setRequestProperty("Range", String)
+  Fetch.file  java.net.HttpURLConnection.setRequestProperty("Accept-Encoding", "identity")
+  Fetch.file  java.net.HttpURLConnection.getHeaderField("Content-Range")
+
+Скачанное лежит во временной папке, пока не готово. Мод смотрит по первым байтам, что это за файл, и переводит фото в JPEG
+  Save.part  android.content.Context.getCacheDir()
+  Save.part  java.io.File.listFiles()
+  Fetch.blank  new java.io.RandomAccessFile(File, "rw")
+  Kind.of  new java.io.FileInputStream(File)
+  Gallery.jpeg  android.graphics.BitmapFactory.decodeFile(String)
+  Gallery.jpeg  new java.io.FileOutputStream(File)
+
+Кладёт готовый файл в галерею и открывает его по кнопке. Чужие фото и видео мод не ищет и не читает: только добавляет своё
+  Save.start  android.app.Activity.requestPermissions(String[], int)
+  Gallery.copy  new java.io.FileInputStream(File)
+  Gallery.fresh  android.content.Context.getContentResolver()
+  Gallery.fresh  android.provider.MediaStore$Images$Media.getContentUri(String)
+  Gallery.fresh  android.provider.MediaStore$Video$Media.getContentUri("external_primary")
+  Gallery.fresh  android.os.Environment.DIRECTORY_DCIM
+  Gallery.fresh  android.content.ContentResolver.insert(Uri, ContentValues)
+  Gallery.fresh  android.content.ContentResolver.openOutputStream(Uri, "w")
+  Gallery.fresh  android.content.ContentResolver.update(Uri, ContentValues, String, String[])
+  Gallery.fresh  android.content.ContentResolver.delete(Uri, String, String[])
+  Gallery.old  android.os.Environment.DIRECTORY_DCIM
+  Gallery.old  android.os.Environment.getExternalStoragePublicDirectory(String)
+  Gallery.old  new java.io.FileOutputStream(File)
+  Save.open  new android.content.Intent("android.intent.action.VIEW")
+  Save.open  android.content.Intent.setDataAndType(Uri, String)
+  Save.open  android.app.Activity.startActivity(Intent)
+
+Свой файл настроек: выбранная страна и счётчик пропущенной рекламы. Настройки TikTok, где лежит вход в аккаунт, мод не открывает
+  Region.load  android.content.Context.getSharedPreferences("adskip", int)
+  Region.set  android.content.Context.getSharedPreferences("adskip", int)
+  Stats.open  android.content.Context.getSharedPreferences("adskip", int)
+
+Жалоба на пропуск: архив с роликом и текстом. В тексте модель телефона, память и версия TikTok, номера и аккаунта там нет
+  Sheet.write  android.app.Activity.getCacheDir()
+  Sheet.write  java.io.File.listFiles(FilenameFilter)
+  Sheet.write  new java.io.FileOutputStream(File)
+  Sheet.facts  android.os.Build.MANUFACTURER
+  Sheet.facts  android.os.Build.MODEL
+  Sheet.facts  android.app.ActivityManager.getMemoryInfo(ActivityManager$MemoryInfo)
+  Sheet.facts  android.content.pm.PackageManager.getPackageInfo(String, int)
+
+Открывает Telegram или другое приложение с готовым архивом. Кому его отправить и отправлять ли, решает человек. ClipData здесь даёт этому приложению доступ к архиву, в буфер обмена ничего не попадает
+  Sheet.send  new android.content.Intent("android.intent.action.SEND")
+  Sheet.send  new android.content.Intent(Intent)
+  Sheet.send  android.content.Intent.setType("application/zip")
+  Sheet.send  android.content.Intent.setPackage(String)
+  Sheet.send  android.content.ClipData.newRawUri(CharSequence, Uri)
+  Sheet.send  android.content.Intent.setClipData(ClipData)
+  Sheet.open  android.app.Activity.startActivity(Intent)
+
+Страна SIM-карты и оператора: если она российская, мод называет TikTok другую. Номер телефона не читает
+  Region.::  android.telephony.TelephonyManager.getSimCountryIso()
+  Region.::  android.telephony.TelephonyManager.getSimOperator()
+  Region.::  android.telephony.TelephonyManager.getNetworkCountryIso()
+  Region.::  android.telephony.TelephonyManager.getNetworkOperator()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId()
+  Region.cards  android.telephony.SubscriptionManager.getDefaultVoiceSubscriptionId()
+  Region.cards  android.telephony.TelephonyManager.createForSubscriptionId(int)
+
+Настоящая страна SIM-карты: при входе по номеру TikTok подставляет по ней код страны, и он должен быть верным
+  Region.phone  android.telephony.TelephonyManager.getSimCountryIso()
+
+Перезапускает TikTok, когда человек выбрал другую страну
+  Region.restart  android.app.ActivityManager.getRunningAppProcesses()
+  Region.restart  android.content.pm.PackageManager.getLaunchIntentForPackage(String)
+  Region.restart  android.app.Activity.startActivity(Intent)
+
+Платный ли интернет: на платном мод качает заранее меньше
+  Skip.costly  android.net.ConnectivityManager.getActiveNetwork()
+  Skip.costly  android.net.ConnectivityManager.getAllNetworks()
+  Skip.costly  android.net.ConnectivityManager.getNetworkCapabilities(Network)  ×2
+  Skip.costly  android.net.ConnectivityManager.isActiveNetworkMetered()
+
+Строка «Скачать» в меню «Поделиться». Кнопки там делает код TikTok с зашифрованными именами, поэтому мод находит их по имени
+  Share  implements java.lang.reflect.InvocationHandler
+  Share.sheet  java.lang.Class.getClassLoader()
+  Share.sheet  java.lang.Class.getField("LJFF")
+  Share.sheet  java.lang.Class.getField("LJI")
+  Share.sheet  java.lang.Class.getField("LJIJJ")
+  Share.sheet  java.lang.reflect.Field.get(Object)  ×2
+  Share.sheet  java.lang.reflect.Field.set(Object, Object)
+  Share.shift  java.lang.reflect.Field.setAccessible(boolean)
+  Share.shift  java.lang.reflect.Field.get(Object)
+  Share.shift  java.lang.reflect.Field.set(Object, Object)
+  Share.button  java.lang.Class.forName("X.0wlM", boolean, ClassLoader)
+  Share.button  java.lang.reflect.Proxy.newProxyInstance(ClassLoader, Class[], InvocationHandler)
+  Share.answer  java.lang.Class.getClassLoader()
+  Share.answer  java.lang.Class.forName("X.0wkw", boolean, ClassLoader)
+  Share.answer  java.lang.Class.forName("X.0wlO", boolean, ClassLoader)
+  Share.answer  java.lang.Class.forName("X.11v5", boolean, ClassLoader)
+  Share.answer  java.lang.Class.getField("NORMAL")
+  Share.answer  java.lang.Class.getField("ShareButton")
+  Share.answer  java.lang.Class.getMethod("LIZJ", Class[])
+  Share.answer  java.lang.reflect.Field.get(Object)  ×2
+  Share.answer  java.lang.reflect.Method.invoke(Object, Object[])
+
+Плеер TikTok, у него тоже зашифрованные имена: какой ролик в нём стоит, на какой он секунде, и перемотка через рекламу
+  Skip.position  java.lang.Class.getMethod("getPlayerManager", Class[])
+  Skip.position  java.lang.Class.getMethod("getCurrentPosition", Class[])
+  Skip.position  java.lang.reflect.Method.invoke(Object, Object[])  ×2
+  Skip.due  java.lang.Class.getField("LJIIIZ")
+  Skip.due  java.lang.Class.getField("LJJ")
+  Skip.due  java.lang.Class.getMethod("LJIILJJIL", Class[])
+  Skip.due  java.lang.Class.getMethod("getCurrentPosition", Class[])
+  Skip.due  java.lang.reflect.Field.get(Object)
+  Skip.due  java.lang.reflect.Field.getInt(Object)
+  Skip.due  java.lang.reflect.Method.invoke(Object, Object[])  ×2
+
+Нейросеть из самого APK, файлы find.onnx и read.onnx
+  Skip.model  new java.io.FileInputStream(FileDescriptor)
+
+Библиотека ONNX Runtime запускает нейросеть. Сначала она загружает свои же файлы из APK, libonnxruntime.so и libonnxruntime4j_jni.so
+  ai.onnxruntime.*  native ai.onnxruntime.*  ×171
+  ai.onnxruntime.OnnxRuntime.load  java.lang.System.load(String)  ×3
+  ai.onnxruntime.OnnxRuntime.load  java.lang.System.loadLibrary(String)  ×2
+
+Тоже ONNX Runtime, но для обычных компьютеров: распаковать свои файлы во временную папку, подключить добавку. Мод этим не пользуется
+  ai.onnxruntime.OnnxRuntime.init  java.nio.file.Files.createTempDirectory("onnxruntime-java", FileAttribute[])
+  ai.onnxruntime.OnnxRuntime.extractFromResources  new java.io.FileOutputStream(File)
+  ai.onnxruntime.OrtSession.SessionOptions.registerCustomOpLibrary  ai.onnxruntime.OrtSession$SessionOptions.registerCustomOpLibrary(long, long, String)
+
+
+# Код самого TikTok, в который мод вписан. Полный список по местам лежит в docs/changes.txt, а что там нет ничего другого, проверяет mod/check.py
+
+[Команды, добавленные в TikTok]
+
+Страна: TikTok спрашивает её у телефона, ответ проходит через мод, и российскую он меняет на другую
+  app.adskip.Region.open(Context)
+  app.adskip.Region.form(RequestModel)
+  app.adskip.Region.region(String)  ×2
+  app.adskip.Region.country(String)  ×3
+  app.adskip.Region.operator(String)  ×8
+  app.adskip.Region.carrier(String)  ×5
+  app.adskip.Region.network(String)  ×2
+  app.adskip.Region.networkOperator(String)  ×11
+  app.adskip.Region.code(String)
+  app.adskip.Region.phone(String)
+
+Лента: мод убирает из списка рекламу и эфиры
+  app.adskip.Feed.page(FeedItemList)
+  app.adskip.Feed.cache(FeedItemList)
+  app.adskip.Feed.follow(FollowFeedList)
+  app.adskip.Feed.friends(FriendsFeedResponse)
+  app.adskip.Feed.drop(List, String)
+  X.07SN.LIZ
+  X.07SN.LIZJ
+
+Плеер: какой ролик на экране, сколько он длится и где стоит. Если там реклама, мод перематывает
+  app.adskip.Skip.tick(String, int, long, long, Object)
+  app.adskip.Skip.loop(PlayerController, String)
+  app.adskip.Skip.selected(BaseListFragmentPanel, int)
+  app.adskip.Skip.shown(BaseListFragmentPanel, String)
+  app.adskip.Skip.resumed(BaseListFragmentPanel)
+  app.adskip.Skip.paused(BaseListFragmentPanel)
+  app.adskip.Skip.grown(Object)  ×2
+  X.03je.LJIIIZ
+  X.03je.LJJ
+  X.03je.getCurrentPosition()
+  X.03je.getDuration()
+  X.03je.LJIILJJIL(float)
+  cmpl-float
+  if-ltz
+
+Кнопка «Скачать» в «Поделиться» и карточка в меню профиля
+  app.adskip.Share.sheet(Object)
+  app.adskip.Card.menu(View)
+
+Взять ответ мода, вернуть его или выйти. Ноль и пустой ответ стоят там, где TikTok спрашивает о входе через сервисы Google: они принимают только подпись самого TikTok, и без этого войти было бы нельзя
+  move-result-object  ×34
+  move-result-wide  ×2
+  move-result  ×2
+  move-object
+  const/4 0  ×6
+  return  ×4
+  if-nez
+
+[Код TikTok]
+
+Ролик из ленты: реклама ли это, чей он, сколько длится, где лежат видео, фото и субтитры
+  com.ss.android.ugc.aweme.feed.model.Aweme  getAid getAuthor getAwemeType getBrandContentAccounts getCommerceVideoAuthInfo getForwardItem getPhotoModeImageInfo getStarAtlasOrderId getVideo isPaidContent isSubOnlyVideo
+  com.ss.android.ugc.aweme.feed.model.AwemeExtKt  isAdTraffic isMonetizationTraffic
+  com.ss.android.ugc.aweme.commerce.AwemeCommerceStruct  brandedContentType
+  com.ss.android.ugc.aweme.feed.model.Video  getCaptionModel getDuration getRawBitRate h264PlayAddrValue playAddrBytevc1Value playAddrValue
+  com.ss.android.ugc.aweme.feed.model.VideoUrlModel  getSourceId
+  com.ss.android.ugc.aweme.feed.model.BitRate  getHdrBit getPlayAddr getSize isBytevc1 isDash
+  com.ss.android.ugc.aweme.base.model.UrlModel  getHeight getSize getUrlList getWidth getaK
+  com.ss.android.ugc.aweme.feed.model.CaptionModel  captionList
+  com.ss.android.ugc.aweme.feed.model.CaptionItemModel  format isOriginalCaption url urlList
+  com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo  imageList
+  com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel  displayImageNoWatermark
+  com.ss.android.ugc.aweme.awemeservice.AwemeService  LIZ new
+
+Ник автора ролика: по нему и номеру ролика складывается ссылка для жалобы
+  com.ss.android.ugc.aweme.profile.model.User  getUniqueId
+
+Списки роликов: рекомендации, подписки и друзья
+  com.ss.android.ugc.aweme.feed.model.FeedItemList  getFetchType getItems preloadAds setItems
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeedList  getItems getLastViewData setItems setLastViewData
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeed  getAweme getFeedType
+  com.ss.android.ugc.aweme.follow.LastViewData  index lastViewHint new
+  com.ss.android.ugc.aweme.friendstab.api.FriendsFeedResponse  friendFeedData
+  com.ss.android.ugc.aweme.feed.model.friends.FriendsFeed  getAweme getFeedType
+
+Что сейчас на экране
+  com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel  LLJLL getActivity getAwemeList getCurrentAweme
+  com.ss.android.ugc.aweme.feed.controller.PlayerController  LJJIIJ
+  com.ss.android.ugc.feed.platform.panel.playbutton.PlayButtonComponentTemp  Bh0
+  com.ss.android.ugc.aweme.utils.ActivityStack  getTopActivity isAppBackGround
+  com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage  aweme
+
+Надпись тем же шрифтом, что у TikTok
+  com.bytedance.tux.input.TuxTextView  new setTuxFont
+
+Анкета, по которой TikTok при запуске решает, какая у телефона страна. Мод заполняет её заново
+  com.bytedance.i18n.region.network.model.RequestModel  new appStoreInfo locale locationSdkRequestModel scene simInfo systemLanguage systemRegion timestamp timezone timezoneType triggerMsgId vpnProxyInfo
+  com.bytedance.i18n.region.network.model.AppStoreInfo  new countryCode hasGms isCache
+  com.bytedance.i18n.region.network.model.SimInfoModel  new types
+
+
+# Что лежит в APK
+
+[Файлы внутри APK]
+
+Установщик: код, картинки, адреса и чужие лицензии
+  AndroidManifest.xml  данные
+  resources.arsc  данные
+  res/drawable/ic_front.xml  данные
+  res/mipmap-anydpi-v26/ic_launcher.xml  данные
+  classes.dex  код Android
+  assets/THIRD-PARTY.txt  данные
+  assets/recipe.txt  данные
+
+Мод, который установщик вписывает в TikTok
+  assets/mod.zip  архив
+  mod.zip/add/classes58.dex  код Android
+
+Отличия файлов TikTok в моде от настоящих. Их содержимое разобрано выше, в командах
+  mod.zip/diff/AndroidManifest.xml  данные
+  mod.zip/diff/classes.dex  данные
+  mod.zip/diff/classes2.dex  данные
+  mod.zip/diff/classes3.dex  данные
+  mod.zip/diff/classes4.dex  данные
+  mod.zip/diff/classes5.dex  данные
+  mod.zip/diff/classes7.dex  данные
+  mod.zip/diff/classes28.dex  данные
+  mod.zip/diff/classes32.dex  данные
+  mod.zip/diff/classes39.dex  данные
+  mod.zip/diff/classes40.dex  данные
+
+Нейросеть и библиотека для неё. С оригиналами их байт в байт сравнивает mod/check.py
+  mod.zip/add/assets/adskip/find.onnx  данные
+  mod.zip/add/assets/adskip/read.onnx  данные
+  mod.zip/add/assets/adskip/chars.json  данные
+  mod.zip/add/assets/adskip/build.txt  данные
+  mod.zip/add/lib/arm64-v8a/libonnxruntime.so  родная библиотека
+  mod.zip/add/lib/arm64-v8a/libonnxruntime4j_jni.so  родная библиотека
+
+[Манифест установщика]
+
+Поставить собранный TikTok и удалить прежний. И то и другое Android делает, только когда человек согласился
+  uses-permission android.permission.REQUEST_INSTALL_PACKAGES
+  uses-permission android.permission.REQUEST_DELETE_PACKAGES
+  package com.zhiliaoapp.musically
+
+Скачать TikTok
+  uses-permission android.permission.INTERNET
+  uses-permission android.permission.ACCESS_NETWORK_STATE
+
+Собирать мод в фоне, пока экран погас, и показывать, сколько осталось
+  uses-permission android.permission.FOREGROUND_SERVICE
+  uses-permission android.permission.FOREGROUND_SERVICE_DATA_SYNC
+  uses-permission android.permission.WAKE_LOCK
+  uses-permission android.permission.POST_NOTIFICATIONS
+  service app.adskip.setup.Work
+  receiver app.adskip.setup.Answer
+
+Единственный экран установщика и значок на рабочем столе
+  activity app.adskip.setup.Main
+  activity-alias app.adskip.setup.Space
+  action android.intent.action.MAIN
+  category android.intent.category.LAUNCHER
+
+[Адреса установщика]
+
+TikTok с APKPure и страница, где его можно скачать руками
+  https://d.apkpure.com
+  https://d.apkpure.net
+  https://apkpure.com
+
+Страница мода
+  https://github.com
+
+[Классы Android и Java]
+
+Экран, рисование, звук, видео, файлы, строки, числа и списки. Опасные вызовы ищутся и в этих классах, а любой класс не отсюда сразу делает проверку красной
+  android.app  Activity ActivityManager$MemoryInfo ActivityManager$RunningAppProcessInfo AlertDialog$Builder Dialog Notification$BigTextStyle Notification$Builder NotificationChannel NotificationManager Service
+  android.content  ActivityNotFoundException ContentValues Context ContextWrapper DialogInterface$OnDismissListener Intent SharedPreferences SharedPreferences$Editor
+  android.content.pm  ApplicationInfo PackageInfo Signature SigningInfo
+  android.content.res  AssetFileDescriptor AssetManager ColorStateList Resources
+  android.graphics  Bitmap Bitmap$CompressFormat BitmapFactory Rect Typeface YuvImage
+  android.graphics.drawable  ColorDrawable Drawable Drawable$ConstantState GradientDrawable GradientDrawable$Orientation StateListDrawable
+  android.icu.util  TimeZone
+  android.media  Image Image$Plane MediaCodec MediaCodec$BufferInfo MediaCodecInfo MediaCodecInfo$CodecCapabilities MediaCodecList MediaDataSource MediaExtractor MediaFormat MediaScannerConnection MediaScannerConnection$OnScanCompletedListener
+  android.net  NetworkCapabilities Uri Uri$Builder
+  android.os  Build$VERSION Bundle Handler HandlerThread Looper PowerManager PowerManager$WakeLock Process SystemClock
+  android.os.storage  StorageManager
+  android.system  StructStat
+  android.text  SpannableString TextPaint TextUtils$TruncateAt
+  android.text.style  RelativeSizeSpan
+  android.util  DisplayMetrics Log TypedValue
+  android.view  View View$OnAttachStateChangeListener View$OnClickListener View$OnLayoutChangeListener ViewGroup ViewGroup$LayoutParams ViewPropertyAnimator Window
+  android.widget  Button FrameLayout FrameLayout$LayoutParams LinearLayout LinearLayout$LayoutParams ProgressBar ScrollView TextView Toast
+  java.io  BufferedInputStream BufferedOutputStream BufferedReader ByteArrayInputStream ByteArrayOutputStream Closeable DataInputStream EOFException File FileDescriptor FileInputStream FileNotFoundException FileOutputStream FilenameFilter IOException InputStream InputStreamReader OutputStream PrintStream RandomAccessFile
+  java.lang  AutoCloseable Boolean Byte CharSequence Character Class Comparable Double Enum Exception Float IllegalArgumentException IllegalStateException Integer InterruptedException Iterable Long Math Object Runnable Runtime RuntimeException Short String StringBuilder System Thread Throwable
+  java.lang.ref  WeakReference
+  java.lang.reflect  Array Method
+  java.nio  Buffer ByteBuffer ByteOrder DoubleBuffer FloatBuffer IntBuffer LongBuffer ShortBuffer
+  java.nio.channels  FileChannel FileChannel$MapMode
+  java.nio.charset  StandardCharsets
+  java.nio.file  Path Paths
+  java.security  GeneralSecurityException KeyPairGenerator MessageDigest PrivateKey PublicKey Signature UnrecoverableKeyException
+  java.security.cert  X509Certificate
+  java.text  SimpleDateFormat
+  java.util  ArrayDeque ArrayList Arrays Collection Collections Comparator Date EnumSet HashMap HashSet IdentityHashMap Iterator LinkedHashMap LinkedHashSet List Locale Map Map$Entry Objects Optional Set TimeZone TreeSet
+  java.util.concurrent  CountDownLatch LinkedBlockingQueue PriorityBlockingQueue ThreadFactory ThreadPoolExecutor TimeUnit
+  java.util.function  BiFunction BooleanSupplier Function IntConsumer LongConsumer Predicate Supplier
+  java.util.logging  Level Logger
+  java.util.regex  Matcher Pattern
+  java.util.stream  Collectors DoubleStream LongStream Stream
+  java.util.zip  CRC32 Inflater InflaterInputStream ZipEntry ZipOutputStream
+  javax.security.auth.x500  X500Principal
+  org.json  JSONArray
