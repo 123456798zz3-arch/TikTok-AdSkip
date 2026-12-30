@@ -292,9 +292,6 @@
 
 Нейросеть из самого APK, файлы find.onnx и read.onnx
   Skip.model  new java.io.FileInputStream(FileDescriptor)
-
-Библиотека ONNX Runtime запускает нейросеть. Сначала она загружает свои же файлы из APK, libonnxruntime.so и libonnxruntime4j_jni.so
-  ai.onnxruntime.*  native ai.onnxruntime.*  ×171
   ai.onnxruntime.OnnxRuntime.load  java.lang.System.load(String)  ×3
   ai.onnxruntime.OnnxRuntime.load  java.lang.System.loadLibrary(String)  ×2
 
@@ -418,7 +415,8 @@
   assets/mod.zip  архив
   mod.zip/add/classes58.dex  код Android
 
-Отличия файлов TikTok в моде от настоящих. Их содержимое разобрано выше, в командах
+Отличия файлов TikTok в моде от настоящих. Здесь только их имена: что внутри, показывает mod/check.py, он собирает из них готовый TikTok
+и составляет список команд docs/changes.txt, а команды разобраны выше
   mod.zip/diff/AndroidManifest.xml  данные
   mod.zip/diff/classes.dex  данные
   mod.zip/diff/classes2.dex  данные
@@ -464,7 +462,11 @@
   action android.intent.action.MAIN
   category android.intent.category.LAUNCHER
 
-[Адреса установщика]
+[Адреса]
+
+Мод: ссылка на ролик для жалобы на рекламу, отправляет её человек сам. Адрес на http:// мод меняет на https://
+  http://
+  https://www.tiktok.com
 
 TikTok с APKPure и страница, где его можно скачать руками
   https://d.apkpure.com
@@ -474,43 +476,256 @@ TikTok с APKPure и страница, где его можно скачать �
 Страница мода
   https://github.com
 
-[Классы Android и Java]
+[Методы ONNX Runtime]
 
-Экран, рисование, звук, видео, файлы, строки, числа и списки. Опасные вызовы ищутся и в этих классах, а любой класс не отсюда сразу делает проверку красной
-  android.app  Activity ActivityManager$MemoryInfo ActivityManager$RunningAppProcessInfo AlertDialog$Builder Dialog Notification$BigTextStyle Notification$Builder NotificationChannel NotificationManager Service
-  android.content  ActivityNotFoundException ContentValues Context ContextWrapper DialogInterface$OnDismissListener Intent SharedPreferences SharedPreferences$Editor
-  android.content.pm  ApplicationInfo PackageInfo Signature SigningInfo
-  android.content.res  AssetFileDescriptor AssetManager ColorStateList Resources
-  android.graphics  Bitmap Bitmap$CompressFormat BitmapFactory Rect Typeface YuvImage
-  android.graphics.drawable  ColorDrawable Drawable Drawable$ConstantState GradientDrawable GradientDrawable$Orientation StateListDrawable
-  android.icu.util  TimeZone
-  android.media  Image Image$Plane MediaCodec MediaCodec$BufferInfo MediaCodecInfo MediaCodecInfo$CodecCapabilities MediaCodecList MediaDataSource MediaExtractor MediaFormat MediaScannerConnection MediaScannerConnection$OnScanCompletedListener
-  android.net  NetworkCapabilities Uri Uri$Builder
-  android.os  Build$VERSION Bundle Handler HandlerThread Looper PowerManager PowerManager$WakeLock Process SystemClock
-  android.os.storage  StorageManager
-  android.system  StructStat
-  android.text  SpannableString TextPaint TextUtils$TruncateAt
-  android.text.style  RelativeSizeSpan
-  android.util  DisplayMetrics Log TypedValue
-  android.view  View View$OnAttachStateChangeListener View$OnClickListener View$OnLayoutChangeListener ViewGroup ViewGroup$LayoutParams ViewPropertyAnimator Window
-  android.widget  Button FrameLayout FrameLayout$LayoutParams LinearLayout LinearLayout$LayoutParams ProgressBar ScrollView TextView Toast
-  java.io  BufferedInputStream BufferedOutputStream BufferedReader ByteArrayInputStream ByteArrayOutputStream Closeable DataInputStream EOFException File FileDescriptor FileInputStream FileNotFoundException FileOutputStream FilenameFilter IOException InputStream InputStreamReader OutputStream PrintStream RandomAccessFile
-  java.lang  AutoCloseable Boolean Byte CharSequence Character Class Comparable Double Enum Exception Float IllegalArgumentException IllegalStateException Integer InterruptedException Iterable Long Math Object Runnable Runtime RuntimeException Short String StringBuilder System Thread Throwable
-  java.lang.ref  WeakReference
-  java.lang.reflect  Array Method
-  java.nio  Buffer ByteBuffer ByteOrder DoubleBuffer FloatBuffer IntBuffer LongBuffer ShortBuffer
-  java.nio.channels  FileChannel FileChannel$MapMode
-  java.nio.charset  StandardCharsets
-  java.nio.file  Path Paths
-  java.security  GeneralSecurityException KeyPairGenerator MessageDigest PrivateKey PublicKey Signature UnrecoverableKeyException
-  java.security.cert  X509Certificate
-  java.text  SimpleDateFormat
-  java.util  ArrayDeque ArrayList Arrays Collection Collections Comparator Date EnumSet HashMap HashSet IdentityHashMap Iterator LinkedHashMap LinkedHashSet List Locale Map Map$Entry Objects Optional Set TimeZone TreeSet
-  java.util.concurrent  CountDownLatch LinkedBlockingQueue PriorityBlockingQueue ThreadFactory ThreadPoolExecutor TimeUnit
-  java.util.function  BiFunction BooleanSupplier Function IntConsumer LongConsumer Predicate Supplier
-  java.util.logging  Level Logger
-  java.util.regex  Matcher Pattern
-  java.util.stream  Collectors DoubleStream LongStream Stream
-  java.util.zip  CRC32 Inflater InflaterInputStream ZipEntry ZipOutputStream
-  javax.security.auth.x500  X500Principal
-  org.json  JSONArray
+Библиотека запускает нейросеть. Это методы, которые написаны на C++ и лежат в libonnxruntime4j_jni.so, сами файлы сравнивает mod/check.py
+  ai.onnxruntime.OnnxMap  close getDoubleValues getFloatValues getLongKeys getLongValues getStringKeys getStringValues
+  ai.onnxruntime.OnnxRuntime  getAvailableProviders initialiseAPIBase initialiseCompileAPIBase initialiseTrainingAPIBase initialiseVersion
+  ai.onnxruntime.OnnxSequence  close getMaps getTensors
+  ai.onnxruntime.OnnxSparseTensor  close createCSRCSparseTensorFromBuffer createSparseTensorFromBuffer getIndicesBuffer getIndicesShape getInnerIndicesBuffer getInnerIndicesShape getValuesBuffer getValuesShape
+  ai.onnxruntime.OnnxTensor  close createString createStringTensor createTensorFromBuffer getBool getBuffer getByte getDouble getFloat getInt getLong getShort getString getStringArray
+  ai.onnxruntime.OrtAllocator  closeAllocator
+  ai.onnxruntime.OrtEnvironment  close createHandle getDefaultAllocator getEpDevices getModelCompatibilityForEpDevices registerExecutionProviderLibrary setTelemetry unregisterExecutionProviderLibrary
+  ai.onnxruntime.OrtEnvironment$ThreadingOptions  closeThreadingOptions createThreadingOptions setGlobalDenormalAsZero setGlobalInterOpNumThreads setGlobalIntraOpNumThreads setGlobalSpinControl
+  ai.onnxruntime.OrtEpDevice  getDeviceHandle getEpMetadata getEpName getEpOptions getEpVendor
+  ai.onnxruntime.OrtHardwareDevice  getDeviceId getDeviceType getMetadata getVendor getVendorId
+  ai.onnxruntime.OrtLoraAdapter  close createLoraAdapter createLoraAdapterFromArray createLoraAdapterFromBuffer
+  ai.onnxruntime.OrtModelCompilationOptions  close compileModel createFromSessionOptions setCompilationFlags setEpContextEmbedMode setInputModelFromBuffer setInputModelPath setOutputExternalInitializersPath setOutputModelPath
+  ai.onnxruntime.OrtSession  closeSession constructMetadata createSession endProfiling getInputInfo getInputNames getNumInputs getNumOutputs getOutputInfo getOutputNames getProfilingStartTimeInNs run
+  ai.onnxruntime.OrtSession$RunOptions  addActiveLoraAdapter addRunConfigEntry close createRunOptions getLogLevel getLogVerbosityLevel getRunTag setLogLevel setLogVerbosityLevel setRunTag setTerminate
+  ai.onnxruntime.OrtSession$SessionOptions  addACL addCPU addCUDA addCUDAV2 addConfigEntry addCoreML addDirectML addDnnl addExecutionProvider addExternalInitializers addFreeDimensionOverrideByName addInitializer addNnapi addOpenVINO addROCM addTensorrt addTensorrtV2 addTvm closeCustomLibraries closeOptions createOptions disablePerSessionThreads disableProfiling enableProfiling registerCustomOpLibrary registerCustomOpsUsingFunction setCPUArenaAllocator setDeterministicCompute setExecutionMode setInterOpNumThreads setIntraOpNumThreads setLoggerId setMemoryPatternOptimization setOptimizationLevel setOptimizationModelFilePath setSessionLogLevel setSessionLogVerbosityLevel
+  ai.onnxruntime.OrtTrainingSession  closeSession createTrainingSession evalStep exportModelForInference getEvalInputNames getEvalOutputNames getLearningRate getTrainInputNames getTrainOutputNames lazyResetGrad optimizerStep registerLinearLRScheduler schedulerStep setLearningRate setSeed trainStep
+  ai.onnxruntime.OrtTrainingSession$OrtCheckpointState  addProperty close getFloatProperty getIntProperty getStringProperty loadCheckpoint saveCheckpoint
+  ai.onnxruntime.providers.OrtCUDAProviderOptions  applyToNative close create
+  ai.onnxruntime.providers.OrtTensorRTProviderOptions  applyToNative close create
+
+[Остальное из Android и Java]
+
+# Опасные вызовы названы выше, каждый со своим местом. Здесь всё прочее. Метод, которого тут нет, сразу делает проверку красной
+
+Экран установщика, карточка мода в профиле, надписи, уведомление и сведения о самом приложении
+  android.app.Activity  checkSelfPermission extends getApplicationContext getPackageManager getPackageName getResources getSystemService getWindow hasWindowFocus isDestroyed isFinishing new onCreate onPause onResume onSaveInstanceState runOnUiThread setContentView
+  android.app.ActivityManager$MemoryInfo  availMem new totalMem
+  android.app.ActivityManager$RunningAppProcessInfo  pid uid
+  android.app.AlertDialog$Builder  new setMessage setPositiveButton show
+  android.app.Dialog  dismiss getWindow new requestWindowFeature setContentView setOnDismissListener show
+  android.app.Notification$BigTextStyle  bigText new
+  android.app.Notification$Builder  build new setAutoCancel setContentIntent setContentText setContentTitle setOngoing setOnlyAlertOnce setProgress setSmallIcon setStyle
+  android.app.NotificationChannel  new
+  android.app.NotificationManager  cancel createNotificationChannel notify
+  android.app.Service  extends getSystemService new startForeground stopSelf
+  android.content.ActivityNotFoundException  new
+  android.content.ContentValues  clear new put
+  android.content.Context  checkSelfPermission getApplicationContext getAssets getPackageManager getPackageName getResources getSystemService
+  android.content.ContextWrapper  getBaseContext
+  android.content.DialogInterface$OnDismissListener  implements
+  android.content.Intent  addCategory addFlags createChooser getComponent getData getIntExtra getPackage getParcelableExtra getStringExtra hasExtra makeRestartActivityTask putExtra
+  android.content.SharedPreferences  edit getBoolean getInt getLong getString
+  android.content.SharedPreferences$Editor  apply commit putBoolean putInt putLong putString remove
+  android.content.pm.ApplicationInfo  flags nativeLibraryDir sourceDir splitSourceDirs
+  android.content.pm.PackageInfo  lastUpdateTime signingInfo versionName
+  android.content.pm.Signature  toByteArray
+  android.content.pm.SigningInfo  getApkContentsSigners
+  android.content.res.AssetFileDescriptor  close getFileDescriptor getLength getStartOffset
+  android.content.res.AssetManager  open openFd
+  android.content.res.ColorStateList  valueOf
+  android.content.res.Resources  getDisplayMetrics getSystem
+  android.graphics.Bitmap  compress copyPixelsToBuffer recycle
+  android.graphics.Bitmap$CompressFormat  JPEG
+  android.graphics.BitmapFactory  decodeByteArray
+  android.graphics.Rect  height left new top width
+  android.graphics.Typeface  DEFAULT_BOLD create
+  android.graphics.YuvImage  compressToJpeg new
+  android.graphics.drawable.ColorDrawable  new
+  android.graphics.drawable.Drawable  getConstantState
+  android.graphics.drawable.Drawable$ConstantState  newDrawable
+  android.graphics.drawable.GradientDrawable  new setColor setCornerRadii setCornerRadius setStroke
+  android.graphics.drawable.GradientDrawable$Orientation  TL_BR
+  android.graphics.drawable.StateListDrawable  addState new setExitFadeDuration
+  android.text.SpannableString  length new setSpan
+  android.text.TextPaint  measureText
+  android.text.TextUtils$TruncateAt  END
+  android.text.style.RelativeSizeSpan  new
+  android.view.View  animate findViewById getBackground getContext getGlobalVisibleRect getLayoutParams getParent getTag getVisibility hasWindowFocus isShown new setAlpha setBackground setBackgroundColor setLayoutParams
+  android.view.View$OnAttachStateChangeListener  implements
+  android.view.View$OnClickListener  implements
+  android.view.View$OnLayoutChangeListener  implements
+  android.view.ViewGroup  addView getChildAt getChildCount removeView
+  android.view.ViewGroup$LayoutParams  width
+  android.view.ViewPropertyAnimator  alpha setDuration
+  android.view.Window  addFlags clearFlags getDecorView setBackgroundDrawable setDimAmount setGravity setLayout setWindowAnimations
+  android.widget.Button  new setAllCaps setBackground setMinHeight setOnClickListener setText setTextColor setTextSize setVisibility
+  android.widget.FrameLayout  addView new setOnClickListener
+  android.widget.FrameLayout$LayoutParams  new topMargin
+  android.widget.LinearLayout  addOnAttachStateChangeListener addOnLayoutChangeListener addView getChildAt getChildCount getContext indexOfChild new post removeAllViews removeView setBackground setClipToOutline setGravity setMinimumHeight setOnClickListener setOrientation setPadding setTag
+  android.widget.LinearLayout$LayoutParams  leftMargin new rightMargin setMargins topMargin
+  android.widget.ProgressBar  new setIndeterminate setIndeterminateTintList setProgress setVisibility
+  android.widget.ScrollView  addView new setBackgroundColor setFillViewport setFitsSystemWindows
+  android.widget.TextView  getCurrentTextColor getGravity getLetterSpacing getMeasuredWidth getPaddingBottom getPaddingLeft getPaddingRight getPaddingTop getPaint getRootView getTextSize getWidth measure new setBackground setClickable setEllipsize setGravity setLetterSpacing setLineSpacing setMaxLines setMaxWidth setMinHeight setMinWidth setOnClickListener setPadding setSingleLine setText setTextColor setTextSize setTypeface
+  android.widget.Toast  makeText show
+
+Чтение видео и звука: мод ищет в них рекламу, а скачанный ролик сохраняет
+  android.media.Image  close getCropRect getPlanes
+  android.media.Image$Plane  getBuffer getPixelStride getRowStride
+  android.media.MediaCodec  configure createByCodecName dequeueInputBuffer dequeueOutputBuffer flush getInputBuffer getOutputImage queueInputBuffer release releaseOutputBuffer start
+  android.media.MediaCodec$BufferInfo  flags new presentationTimeUs size
+  android.media.MediaCodecInfo  getCapabilitiesForType getName getSupportedTypes isEncoder
+  android.media.MediaCodecInfo$CodecCapabilities  isFormatSupported
+  android.media.MediaCodecList  getCodecInfos new
+  android.media.MediaDataSource  extends new
+  android.media.MediaExtractor  advance getSampleTime getTrackCount getTrackFormat new readSampleData release seekTo selectTrack
+  android.media.MediaFormat  containsKey createVideoFormat getFloat getInteger getLong getString getValueTypeForKey removeKey setInteger
+  android.media.MediaScannerConnection  scanFile
+  android.media.MediaScannerConnection$OnScanCompletedListener  implements
+
+Время, очередь дел, свободное место, размеры экрана и журнал Android
+  android.icu.util.TimeZone  getRegion
+  android.os.Build$VERSION  RELEASE SDK_INT
+  android.os.Bundle  getBoolean putBoolean
+  android.os.Handler  new post postDelayed removeCallbacks removeCallbacksAndMessages
+  android.os.HandlerThread  getLooper new start
+  android.os.Looper  getMainLooper myLooper
+  android.os.PowerManager  getCurrentThermalStatus isPowerSaveMode newWakeLock
+  android.os.PowerManager$WakeLock  acquire isHeld release setReferenceCounted
+  android.os.Process  killProcess myPid myUid setThreadPriority
+  android.os.SystemClock  elapsedRealtime sleep uptimeMillis
+  android.os.storage.StorageManager  UUID_DEFAULT allocateBytes getAllocatableBytes
+  android.system.StructStat  st_blocks
+  android.util.DisplayMetrics  density widthPixels
+  android.util.Log  e i w
+  android.util.TypedValue  applyDimension
+
+Разбор адреса и вид сети: платная она или нет и включён ли VPN
+  android.net.NetworkCapabilities  hasCapability hasTransport
+  android.net.Uri  parse
+  android.net.Uri$Builder  appendPath authority build new scheme
+
+Файлы. Какие именно, видно по местам, где они открываются: все они названы выше
+  java.io.BufferedInputStream  new
+  java.io.BufferedOutputStream  new
+  java.io.BufferedReader  close new readLine
+  java.io.ByteArrayInputStream  new
+  java.io.ByteArrayOutputStream  new reset size toByteArray write
+  java.io.Closeable  implements
+  java.io.DataInputStream  new readFully readInt
+  java.io.EOFException  new
+  java.io.File  createTempFile delete deleteOnExit exists getAbsolutePath getName getPath isDirectory length mkdirs new
+  java.io.FileDescriptor  sync
+  java.io.FileInputStream  close getChannel
+  java.io.FileNotFoundException  new
+  java.io.FileOutputStream  close write
+  java.io.FilenameFilter  implements
+  java.io.IOException  extends getMessage new
+  java.io.InputStream  close read
+  java.io.InputStreamReader  new
+  java.io.OutputStream  close extends flush new write
+  java.io.PrintStream  println
+  java.io.RandomAccessFile  close getChannel getFD seek setLength write
+
+Числа, строки, списки, время и потоки
+  java.lang.AutoCloseable  implements
+  java.lang.Boolean  TRUE TYPE booleanValue equals toString valueOf
+  java.lang.Byte  TYPE byteValue valueOf
+  java.lang.CharSequence  toString
+  java.lang.Character  charCount forDigit getType isDigit isLetter
+  java.lang.Class  getComponentType getName getResourceAsStream getSimpleName isArray isPrimitive
+  java.lang.Comparable  implements
+  java.lang.Double  TYPE compare doubleValue isNaN parseDouble valueOf
+  java.lang.Enum  extends new ordinal toString valueOf
+  java.lang.Exception  extends getCause getMessage new
+  java.lang.Float  TYPE floatToIntBits floatValue intBitsToFloat parseFloat valueOf
+  java.lang.IllegalArgumentException  new
+  java.lang.IllegalStateException  new
+  java.lang.Integer  TYPE compare intValue parseInt sum valueOf
+  java.lang.InterruptedException  new
+  java.lang.Iterable  implements iterator
+  java.lang.Long  TYPE bitCount compare longValue parseLong toString valueOf
+  java.lang.Math  abs ceil floor max min round sqrt
+  java.lang.Object  equals getClass new notifyAll toString wait
+  java.lang.Runnable  implements run
+  java.lang.Runtime  addShutdownHook freeMemory getRuntime maxMemory totalMemory
+  java.lang.RuntimeException  new
+  java.lang.Short  TYPE shortValue valueOf
+  java.lang.String  charAt codePointAt concat contains contentEquals endsWith equals equalsIgnoreCase format getBytes hashCode indexOf isEmpty join lastIndexOf length matches new replace replaceAll split startsWith substring toCharArray toLowerCase toUpperCase trim valueOf
+  java.lang.StringBuilder  append appendCodePoint charAt length new setLength substring toString
+  java.lang.System  arraycopy currentTimeMillis err getProperty identityHashCode mapLibraryName nanoTime
+  java.lang.Thread  currentThread interrupt interrupted new sleep start
+  java.lang.Throwable  addSuppressed getCause getMessage getStackTrace
+  java.lang.ref.WeakReference  get new
+  java.lang.reflect.Array  get getLength newInstance
+  java.lang.reflect.Method  getDeclaringClass getName getParameterTypes getReturnType
+  java.nio.Buffer  capacity isDirect position remaining rewind
+  java.nio.ByteBuffer  allocate allocateDirect asDoubleBuffer asFloatBuffer asIntBuffer asLongBuffer asShortBuffer capacity clear duplicate get hasRemaining isDirect order position put remaining rewind wrap
+  java.nio.ByteOrder  LITTLE_ENDIAN nativeOrder
+  java.nio.DoubleBuffer  allocate capacity duplicate get put rewind
+  java.nio.FloatBuffer  allocate array arrayOffset capacity clear duplicate flip get hasArray position put remaining rewind
+  java.nio.IntBuffer  allocate capacity duplicate get put remaining rewind
+  java.nio.LongBuffer  allocate capacity duplicate get position put remaining rewind
+  java.nio.ShortBuffer  allocate capacity duplicate get position put remaining rewind
+  java.nio.channels.FileChannel  map read write
+  java.nio.channels.FileChannel$MapMode  READ_ONLY
+  java.nio.charset.StandardCharsets  ISO_8859_1 US_ASCII UTF_8
+  java.nio.file.Path  resolve toFile toString
+  java.nio.file.Paths  get
+  java.text.SimpleDateFormat  format new
+  java.util.ArrayDeque  addFirst iterator new removeLast size
+  java.util.ArrayList  add addAll get isEmpty iterator new size toArray
+  java.util.Arrays  asList copyOf equals fill stream toString
+  java.util.Collection  iterator
+  java.util.Collections  EMPTY_LIST EMPTY_MAP EMPTY_SET singletonList singletonMap sort unmodifiableList unmodifiableMap unmodifiableSet
+  java.util.Comparator  implements
+  java.util.Date  new
+  java.util.EnumSet  add clone iterator noneOf
+  java.util.HashMap  new put
+  java.util.HashSet  new
+  java.util.IdentityHashMap  new
+  java.util.Iterator  hasNext next remove
+  java.util.LinkedHashMap  extends get new put size
+  java.util.LinkedHashSet  new
+  java.util.List  add addAll clear contains equals get indexOf isEmpty iterator remove removeIf size sort subList toArray
+  java.util.Locale  ENGLISH ROOT new
+  java.util.Map  clear computeIfAbsent containsKey entrySet equals get getOrDefault isEmpty keySet merge put putAll remove size values
+  java.util.Map$Entry  getKey getValue
+  java.util.Objects  hash requireNonNull
+  java.util.Optional  empty get isPresent of ofNullable
+  java.util.Set  add addAll clear contains isEmpty iterator remove removeIf size stream
+  java.util.TimeZone  getDefault getID
+  java.util.TreeSet  new
+  java.util.concurrent.CountDownLatch  await countDown new
+  java.util.concurrent.LinkedBlockingQueue  new
+  java.util.concurrent.PriorityBlockingQueue  add iterator new poll remove take
+  java.util.concurrent.ThreadFactory  implements
+  java.util.concurrent.ThreadPoolExecutor  allowCoreThreadTimeOut execute new
+  java.util.concurrent.TimeUnit  SECONDS
+  java.util.function.BiFunction  implements
+  java.util.function.BooleanSupplier  getAsBoolean implements
+  java.util.function.Function  implements
+  java.util.function.IntConsumer  accept implements
+  java.util.function.LongConsumer  accept implements
+  java.util.function.Predicate  implements
+  java.util.function.Supplier  get implements
+  java.util.logging.Level  FINE WARNING
+  java.util.logging.Logger  getLogger log warning
+  java.util.regex.Matcher  find group matches
+  java.util.regex.Pattern  compile matcher
+  java.util.stream.Collectors  joining
+  java.util.stream.DoubleStream  boxed
+  java.util.stream.LongStream  boxed
+  java.util.stream.Stream  collect map toArray
+  java.util.zip.CRC32  getValue new update
+  java.util.zip.Inflater  end inflate new setInput
+  java.util.zip.InflaterInputStream  new
+  java.util.zip.ZipEntry  new
+  java.util.zip.ZipOutputStream  close closeEntry new putNextEntry setLevel write
+  org.json.JSONArray  getString length new
+
+Подпись мода и отпечатки файлов
+  java.security.GeneralSecurityException  new
+  java.security.KeyPairGenerator  generateKeyPair getInstance initialize
+  java.security.MessageDigest  digest getInstance update
+  java.security.PrivateKey  getAlgorithm
+  java.security.PublicKey  getEncoded
+  java.security.Signature  getInstance initSign sign update
+  java.security.UnrecoverableKeyException  new
+  java.security.cert.X509Certificate  getEncoded getPublicKey
+  javax.security.auth.x500.X500Principal  new

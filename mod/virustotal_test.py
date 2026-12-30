@@ -135,6 +135,14 @@ def main():
     expect('результат дописан в конец', first.startswith('Что нового\r\n\r\n* раз\n\n' + vt.START) and 'один' in first)
     second = vt.put(first + 'хвост', 'два \\1')
     expect('повтор меняет только своё место', second == first.replace('один', 'два \\1') + 'хвост' and vt.put(second, 'два \\1') == second)
+    good = f'| Установщик | ничего не нашли | 66 | [отчёт]({vt.PAGE.format("0" * 64)}) |'
+    kept = vt.put(first, good)
+    once = vt.put(kept, 'Проверка не завершена: нет связи.', 'failed')
+    expect('неудача не стирает прежний результат', good in once and 'нет связи' in once and once.count(vt.START) == 1)
+    twice = vt.put(once.replace('\n', '\r\n'), 'Проверка не завершена: сервер занят.', 'failed')
+    expect('вторая неудача заменяет первую', good in twice and 'сервер занят' in twice and 'нет связи' not in twice)
+    expect('удачная проверка заменяет всё', vt.put(once, good) == kept)
+    expect('неудача без прежнего результата', 'нет связи' in vt.put(first, 'Проверка не завершена: нет связи.', 'failed') and 'один' not in vt.put(first, 'нет связи', 'failed'))
     for what, body in {'две пометки': first + first, 'нет конца': first.replace(vt.END, ''), 'пометки наоборот': vt.END + vt.START}.items():
         try: vt.put(body, 'три'); expect(what, False)
         except vt.Failed: expect(f'испорчено: {what}', True)

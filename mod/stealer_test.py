@@ -1,9 +1,9 @@
-"""Проверяет саму проверку mod/stealer.py: подкладывает в копию мода по одному запрещённому вызову и смотрит, что каждый пойман.
+"""Проверяет саму проверку mod/stealer.py: подсовывает ей по одному запрещённому вызову, потом копию мода со всеми сразу, и смотрит, что поймано всё.
 
     python mod/stealer_test.py                        после mod/check.py, нужно то же, что и ему
     python mod/stealer_test.py TikTok-AdSkip.apk      без него, на APK со страницы Releases
 
-Подделки ниже написаны на Java, по одной на каждое слово из RULES. Их собирает тот же сборщик, что и мод. Наружу ничего не уходит, и в самом
+Подделки ниже написаны на Java, хотя бы по одной на каждое слово из RULES. Их собирает тот же сборщик, что и мод. Наружу ничего не уходит, и в самом
 моде от подделок ничего не остаётся: они живут в папке mod/check.
 """
 import io, shutil, sys, zipfile
@@ -98,7 +98,8 @@ FAKES = {
         android.system.Os.open("token", 0, 0);
         new java.util.zip.ZipFile("token");
         new java.util.jar.JarFile("token");
-        android.graphics.BitmapFactory.decodeFile("photo.jpg");''',
+        android.graphics.BitmapFactory.decodeFile("photo.jpg");
+        android.graphics.drawable.Drawable.createFromPath("photo.jpg");''',
     'СМС и звонки': '''
         android.telephony.SmsManager.getDefault().sendTextMessage("1", null, "2", null, null);
         android.telephony.gsm.SmsManager.getDefault();
@@ -129,7 +130,8 @@ FAKES = {
         a.managedQuery(null, null, null, null, null);''',
     'Буфер обмена': '''
         ((android.content.ClipboardManager) o).getPrimaryClip();
-        ((android.text.ClipboardManager) o).hasText();''',
+        ((android.text.ClipboardManager) o).hasText();
+        t.onTextContextMenuItem(android.R.id.paste);''',
     'Место, камера, микрофон, экран и уведомления': '''
         ((android.location.LocationManager) o).getLastKnownLocation("gps");
         android.hardware.Camera.open();
@@ -144,6 +146,7 @@ FAKES = {
         ((android.app.NotificationManager) o).getActiveNotifications();''',
     'Нажатия вместо человека': '''
         v.performClick();
+        v.performAccessibilityAction(16, null);
         v.callOnClick();
         v.dispatchTouchEvent(null);
         ((android.app.UiAutomation) o).injectInputEvent(null, true);''',
@@ -187,6 +190,10 @@ FAKES = {
         app.adskip.setup.Fetch.run();''',
     'Передача другим приложениям': '''
         c.startActivity(i);
+        a.startNextMatchingActivity(i);
+        a.startSearch(null, false, null, false);
+        a.triggerSearch(null, null);
+        android.content.Intent.parseUri("intent:#Intent;end", 0);
         c.startIntentSender(null, null, 0, 0, 0);
         c.sendBroadcast(i);
         c.startService(i);
@@ -240,8 +247,16 @@ FAKES = {
         com.ss.android.ugc.aweme.profile.model.User.getSecUid();''',
     PLAIN: '''
         ((android.app.KeyguardManager) o).isDeviceSecure();
-        new java.util.Timer();''',
+        new java.util.Timer();
+        a.finishAffinity();''',
+    LINKS: '''
+        t.setText("https://example.com/");''',
 }
+# Вызов Android, спрятанный за интерфейсом мода: в коде стоит Face.startActivity, а выполняется startActivity от Android
+HIDDEN = ({'Токены: настройки, файлы и базы', 'Передача другим приложениям'},
+          'interface Face { android.content.SharedPreferences getSharedPreferences(String s, int n); void startActivity(android.content.Intent i); } '
+          'class Hidden extends android.content.ContextWrapper implements Face { Hidden() { super(null); } '
+          'static void run(Face f) { f.getSharedPreferences("aweme_user", 0); f.startActivity(null); } }')
 # Те же места, что у мода, и вызовы почти те же, но читает он уже не то, пишет не туда или делает это лишний раз
 SAME = {
     'Stats': ('Токены: настройки, файлы и базы', 'static void open(android.content.Context c) { c.getSharedPreferences("aweme_user", 0); }'),
@@ -264,7 +279,7 @@ OTHERS = {
     'com/ss/android/ugc/aweme/account/AccountService': 'public class AccountService { public static String token() { return ""; } }',
     'com/ss/android/ugc/aweme/profile/model/User': 'public class User { public static String getSecUid() { return ""; } }',
 }
-CLEAN = 't.setText("AdSkip"); v.setOnClickListener(x -> t.setText(Integer.toString(Math.max(1, 2))));'
+CLEAN = 't.setText("AdSkip"); t.setOnClickListener(x -> t.setText(String.valueOf(Math.max(1, 2))));'
 
 
 def lines():
@@ -336,13 +351,13 @@ def main():
     fakes, missed, met = lines(), [], set()
     code = build(work, {'app/adskip/Fakes': ''.join(java(f'Fake{n}', line) for n, (_, line) in enumerate([*fakes, ('', CLEAN)])),
                         **{f'app/adskip/{name}': f'class {name} {{ {text} }}' for name, (_, text) in SAME.items()},
-                        **{name: text for name, text in OTHERS.items()}})
+                        'app/adskip/Hidden': HIDDEN[1], **OTHERS})
 
     def caught(data):
         """Что скажет проверка, если добавить в код мода вот это."""
-        hits, tiktok, plain, _ = stealer.scan(data)
+        hits, rest, _ = stealer.scan(data)
         met.update(stealer.rule(key.split(' → ')[1]) for key in hits)
-        return {title for title, _, _ in stealer.differ({**clean, MOD: clean[MOD] + hits, TIKTOK: clean[TIKTOK] | tiktok, PLAIN: clean[PLAIN] | plain}, want)}
+        return {title for title, _, _ in stealer.differ({**clean, MOD: clean[MOD] + hits, **{part: clean[part] | rest[part] for part in rest}}, want)}
 
     for n, (title, line) in enumerate(fakes):
         if title not in caught(code[f'Fake{n}']): missed.append(f'{title}: {line}')
@@ -350,6 +365,9 @@ def main():
     for name, (title, text) in SAME.items():
         if title not in caught(code[name]): missed.append(f'{title}: {name} {text}')
     print(f'Те же места, но другие вызовы: {len(SAME)}')
+    hidden = check.dex(work / 'hidden', '--min-api', '26', *(work / 'classes/app/adskip' / f'{name}.class' for name in ('Face', 'Hidden')))
+    missed += [f'{title}: вызов через свой интерфейс' for title in HIDDEN[0] - caught(hidden)]
+    print(f'Вызовы Android через свой интерфейс: {len(HIDDEN[0])}')
     if caught(code[f'Fake{len(fakes)}']): missed.append(f'сработала на безобидном: {CLEAN}')
     missed += [f'{title}: ни одна подделка не проверяет слово {word}' for title, word, _ in PATTERNS if (title, word) not in met]
 
@@ -381,12 +399,12 @@ def main():
             missed += [f'{title}: в целом файле мода не нашлось {line}' for n, (title, line) in enumerate(fakes) if title in RULES and f'Fake{n}' not in places]
     print(f'Испорченные копии APK: {len(copies)}')
 
-    total = len(fakes) + len(SAME) + len(lists) + len(copies)
+    total = len(fakes) + len(SAME) + len(HIDDEN[0]) + len(lists) + len(copies)
     if missed:
         check.note('error', 'Проверка пропустила подделку', '\n'.join(missed[:40]))
         sys.exit('\nПРОПУЩЕНО\n' + '\n'.join(missed))
     print(f'\nПОЙМАНЫ ВСЕ ПОДДЕЛКИ: {total}')
-    check.note('notice', 'Подделки пойманы', f'В копию мода по одному подложили запрещённые вызовы: всего {total}, пойманы все. Какие, видно в mod/stealer_test.py')
+    check.note('notice', 'Подделки пойманы', f'Подделок {total}, пойманы все: лишний код {len(fakes) + len(SAME) + len(HIDDEN[0])}, испорченные списки команд {len(lists)}, испорченные APK {len(copies)}. Какие, видно в mod/stealer_test.py')
 
 
 if __name__ == '__main__': main()

@@ -51,7 +51,7 @@ class Code:
         self.protos = [struct.unpack_from('<3I', data, n[5] + 12 * i) for i in range(n[4])]
         self.fields = [struct.unpack_from('<HHI', data, n[7] + 8 * i) for i in range(n[6])]
         self.methods = [struct.unpack_from('<HHI', data, n[9] + 8 * i) for i in range(n[8])]
-        self.classes, self.parents, self.members, self.bodies = [], {}, set(), []
+        self.classes, self.parents, self.members, self.virtual, self.bodies = [], {}, set(), {}, []
         for i in range(n[10]):
             kind, _, parent, faces, _, _, inside, _ = struct.unpack_from('<8I', data, n[11] + 32 * i)
             kind = self.types[kind]
@@ -92,7 +92,7 @@ class Code:
                 i += step
                 at = self.leb(at)[1]
                 self.members.add((kind, 'field', self.fields[i][1:]))
-        for n in counts[2:]:
+        for sort, n in enumerate(counts[2:]):
             i = 0
             for _ in range(n):
                 step, at, _ = self.leb(at)
@@ -100,6 +100,7 @@ class Code:
                 flags, at, _ = self.leb(at)
                 code, at, _ = self.leb(at)
                 self.members.add((kind, 'method', self.methods[i][1:]))
+                if sort: self.virtual.setdefault(kind, []).append(self.methods[i][1:])
                 self.bodies.append((i, flags, code))
 
     def owner(self, kind, sort, member):
@@ -109,6 +110,27 @@ class Code:
             if any((k, sort, member) in self.members for k in [kind, *faces]): return None
             kind = parent
         return kind
+
+    def hidden(self, kind):
+        """Методы Android, которые класс отдаёт через интерфейс мода: [(класс Android, метод)].
+
+        Пусть класс происходит от Activity и обещает интерфейсу мода метод startActivity, а сам его не пишет. Тогда вызов интерфейса это
+        вызов Android, хотя по имени он выглядит своим.
+        """
+        chain, faces = [], []
+        while kind in self.parents:
+            chain.append(kind)
+            faces += self.parents[kind][1]
+            kind = self.parents[kind][0]
+        if not kind or kind == 'Ljava/lang/Object;': return []
+        out = {}
+        while faces:
+            face = faces.pop()
+            if face not in self.parents: continue
+            faces += self.parents[face][1]
+            for member in self.virtual.get(face, []):
+                if not any((k, 'method', member) in self.members for k in chain): out[member] = 1
+        return [(kind, member) for member in out]
 
     def steps(self, code):
         """Команды метода по одной: место, номер команды, её слова."""
@@ -168,6 +190,8 @@ class Code:
             for word, names in ('extends', [parent] if parent else []), ('implements', faces):
                 for name in names:
                     if name not in self.parents and name != 'Ljava/lang/Object;': out[human(kind), 'out', f'{word} {human(name)}'] += 1
+            for real, (proto, name) in self.hidden(kind):
+                out[f'{human(kind)}.{self.strings[name]}', 'out', f'{human(real)}.{self.strings[name]}({self.words(proto)})'] += 1
         for i, flags, code in self.bodies:
             kind, proto, name = self.methods[i]
             kind, name = human(self.types[kind]), self.strings[name]

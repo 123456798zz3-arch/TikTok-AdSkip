@@ -47,18 +47,18 @@ def bases(now):
     """Какие базы стоят. Отвечает: версия ClamAV, номер и дата ежедневной базы. Старые или битые базы останавливают проверку."""
     code, text = run('clamscan', '--version')
     engine = re.match(r'ClamAV ([\d.]+)', text)
-    if code or not engine: check.stop('ClamAV не запускается: ' + text[:300])
+    if code or not engine: stop('ClamAV не запускается: ' + text[:300])
     found = {}
     for name in 'main', 'daily', 'bytecode':
         file = next((p for kind in ('cld', 'cvd') if (p := BASES / f'{name}.{kind}').exists()), None)
-        if not file: check.stop(f'нет базы {name}: freshclam её не скачал')
+        if not file: stop(f'нет базы {name}: freshclam её не скачал')
         code, text = run('sigtool', '--info', file)
         facts = dict(re.findall(r'^([A-Z][\w ]+): *(.+?)\s*$', text, re.M))
         if code or not re.search(r'^Verification:? OK', text, re.M) or not {'Version', 'Build time'} <= facts.keys():
-            check.stop(f'база {file.name} не прошла свою проверку подписи: {text[-300:]}')
+            stop(f'база {file.name} не прошла свою проверку подписи: {text[-300:]}')
         found[name] = facts['Version'], email.utils.parsedate_to_datetime(facts['Build time'])
     version, built = found['daily']
-    if now - built > datetime.timedelta(days=OLD): check.stop(f'базы от {built:%d.%m.%Y}: старше {OLD} дней, freshclam их не обновил')
+    if now - built > datetime.timedelta(days=OLD): stop(f'базы от {built:%d.%m.%Y}: старше {OLD} дней, freshclam их не обновил')
     return engine[1], version, built
 
 
@@ -71,11 +71,11 @@ def unpack(apk, to):
         for n, item in enumerate(z.infolist()):
             if item.is_dir(): continue
             if item.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or item.flag_bits & 1 or item.file_size >= LIMIT:
-                check.stop(f'{item.filename} в {apk.name} ClamAV мог бы не прочитать: сжатие {item.compress_type}, размер {item.file_size}')
+                stop(f'{item.filename} в {apk.name} ClamAV мог бы не прочитать: сжатие {item.compress_type}, размер {item.file_size}')
             file = to / f'{n:05}-{re.sub(r"[^A-Za-z0-9._-]", "_", item.filename)[-80:]}'
             file.parent.mkdir(parents=True, exist_ok=True)
             with z.open(item) as src, open(file, 'xb') as dst: shutil.copyfileobj(src, dst, 1 << 20)
-            if file.stat().st_size != item.file_size: check.stop(f'{item.filename} распакован не целиком')
+            if file.stat().st_size != item.file_size: stop(f'{item.filename} распакован не целиком')
             out[file] = item.filename
             if item.filename == 'assets/mod.zip': out |= {p: f'mod.zip/{name}' for p, name in unpack(file, to / 'mod.zip').items()}
     return out
@@ -132,6 +132,12 @@ def proofs(release, mod, small):
             ('готовый мод при пределе 10 файлов', mod, {'max_files': '10'}, 'maxfiles')]
 
 
+def stop(text):
+    """Проверка не вышла. Причину видно на странице запуска и тем, кто не вошёл в GitHub."""
+    check.note('error', 'Проверка ClamAV не завершена', text)
+    sys.exit('ПРОВЕРКА НЕ ЗАВЕРШЕНА: ' + text)
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     release, mod = check.WORK / 'release.apk', check.WORK / 'mod.apk'
@@ -150,7 +156,7 @@ def main():
         names[file.rename(part / file.name)] = inside[file]
     files = [p for p in names if p.stat().st_size]  # пустые файлы ClamAV не считает
     here = {part: [p for p in files if part in p.parents] for part in parts}
-    if sum(map(len, here.values())) != len(files): check.stop('распакованные файлы потерялись по дороге')
+    if sum(map(len, here.values())) != len(files): stop('распакованные файлы потерялись по дороге')
 
     jobs = [('установщик целиком', release, {}), ('готовый мод целиком', mod, {}), ('файлы установщика', parts[0], {})]
     jobs += [(f'файлы готового мода, часть {n}', part, {}) for n, part in enumerate(parts[1:], 1)]

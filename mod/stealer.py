@@ -9,14 +9,15 @@ TikTok. Ищет не слова, а вызовы: кто, откуда и чт�
 
 1. Есть вызов из списка RULES, которого нет среди исключений. Исключения с причинами лежат в mod/stealer.txt. Каждое привязано к одному
    месту в коде: тот же вызов из другого места или лишний раз из того же места уже ошибка.
-2. Мод взял у TikTok что-то кроме перечисленного там же или воспользовался незнакомым классом Android или Java.
-3. В APK есть лишний файл, лишнее разрешение или новый адрес для скачивания.
+2. Мод взял у TikTok, Android, Java или библиотеки ONNX Runtime что-то кроме перечисленного там же, хотя бы один новый метод.
+3. В APK есть лишний файл, лишнее разрешение или новый адрес: адреса ищутся и в самом коде, и в списке для скачивания.
 
 Чего проверка не видит. Этот сценарий написал автор мода, и ловит он только то, что в нём перечислено. Он видит, какие вызовы есть в коде,
-но не знает, какие именно данные через них пройдут. Внутрь библиотеки ONNX Runtime и нейросетей он не заглядывает: их байт в байт
-сравнивает с оригиналами mod/check.py, и он же сверяет готовый код с исходниками. Как проверка ловит подделки, видно в mod/stealer_test.py.
+но не знает, какие именно данные через них пройдут. Адрес, склеенный из кусочков, он не узнает. Внутрь библиотеки ONNX Runtime и нейросетей он не заглядывает: их байт в байт
+сравнивает с оригиналами mod/check.py, и он же сверяет готовый код с исходниками. Команды, добавленные в TikTok, берутся не из самого APK,
+а из списка, который составил mod/check.py. Если запустить этот сценарий отдельно, список будет готовый, из docs/changes.txt. Как проверка ловит подделки, видно в mod/stealer_test.py.
 """
-import io, os, re, struct, sys, zipfile
+import functools, io, os, re, struct, sys, zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -47,7 +48,8 @@ RULES = {
         android.os.Environment.*  *.openFileInput  *.openFileOutput  *.fileList  new java.io.FileInputStream  new java.io.FileOutputStream
         new java.io.RandomAccessFile  new java.io.FileReader  new java.io.FileWriter  new java.io.Print*  new java.util.Scanner
         new java.util.Formatter  java.io.File.list*  java.nio.file.Files.*  java.nio.channels.FileChannel.open
-        android.os.ParcelFileDescriptor*  android.system.Os.*  java.util.zip.ZipFile*  java.util.jar.*  *.decodeFile''',
+        android.os.ParcelFileDescriptor*  android.system.Os.*  java.util.zip.ZipFile*  java.util.jar.*  *.decodeFile
+        *.createFromPath''',
     'СМС и звонки': '''
         android.telephony.Sms*  android.telephony.gsm.*  android.telephony.PhoneStateListener*  android.telephony.TelephonyCallback*
         android.provider.Telephony*  android.provider.CallLog*  android.telecom.*''',
@@ -59,13 +61,13 @@ RULES = {
         android.provider.*  *.getContentResolver  android.content.ContentResolver*  android.content.ContentProvider*
         android.content.CursorLoader*  *.managedQuery''',
     'Буфер обмена': '''
-        android.content.Clip*  android.text.ClipboardManager*''',
+        android.content.Clip*  android.text.ClipboardManager*  *.onTextContextMenuItem''',
     'Место, камера, микрофон, экран и уведомления': '''
         android.location.*  android.hardware.*  android.media.MediaRecorder*  android.media.AudioRecord*  android.media.projection.*
         android.media.session.*  android.view.PixelCopy*  *.getDrawingCache  *.draw  android.service.notification.*
         *.getActiveNotifications''',
     'Нажатия вместо человека': '''
-        *.perform*Click  *.callOnClick  *.dispatchTouchEvent  *.injectInputEvent''',
+        *.perform*Click  *.performAccessibilityAction*  *.callOnClick  *.dispatchTouchEvent  *.injectInputEvent''',
     'Отправка данных в сеть': '''
         *.setDoOutput  *.getOutputStream  *.setRequestMethod  *.setRequestProperty  *.addRequestProperty  *.setFixedLengthStreamingMode
         *.setChunkedStreamingMode''',
@@ -76,7 +78,7 @@ RULES = {
         android.bluetooth.*  android.nfc.*  android.media.MediaPlayer*  android.widget.VideoView*  *.setDataSource  app.adskip.Load.open
         app.adskip.Load.get  app.adskip.Load.text  app.adskip.Fetch$Door.open  app.adskip.Fetch.file  app.adskip.setup.Fetch.run''',
     'Передача другим приложениям': '''
-        *.startActivit*  *.startIntentSender*  *.send*Broadcast*  *.startService  *.startForegroundService  *.bind*Service*
+        *.startActivit*  *.startNextMatchingActivity  *.startSearch  *.triggerSearch  android.content.Intent.parseUri  *.startIntentSender*  *.send*Broadcast*  *.startService  *.startForegroundService  *.bind*Service*
         *.registerReceiver*  android.content.BroadcastReceiver*  android.app.PendingIntent.*  android.content.IntentSender.*
         new android.content.Intent  android.content.Intent.set*  *.transact  *.getBinder  *.putBinder  android.os.Binder*
         android.os.Messenger*  android.app.AlarmManager*  android.app.job.*  *.requestPermissions  *.setResult''',
@@ -90,14 +92,16 @@ RULES = {
         java.lang.reflect.Field.set*  *.setAccessible  java.lang.reflect.Proxy.*  java.lang.reflect.InvocationHandler''',
 }
 # Правила ниже проверяют не вызовы, а всё остальное в APK. Названия те же, что у разделов mod/stealer.txt
-TIKTOK, PLAIN, FILES, MANIFEST, LINKS, EDITS = REST = ('Код TikTok', 'Классы Android и Java', 'Файлы внутри APK', 'Манифест установщика',
-                                                     'Адреса установщика', 'Команды, добавленные в TikTok')
+TIKTOK, PLAIN, NATIVE, FILES, MANIFEST, LINKS, EDITS = REST = (
+    'Код TikTok', 'Остальное из Android и Java', 'Методы ONNX Runtime', 'Файлы внутри APK', 'Манифест установщика', 'Адреса', 'Команды, добавленные в TikTok')
+NAMED = TIKTOK, PLAIN, NATIVE  # в этих разделах строка такая: класс, потом имена всего, что из него взято
 PATTERNS = [(title, word, re.compile(re.escape(word).replace(r'\*', '.*'))) for title, words in RULES.items()
             for word in re.split(r'\s{2,}', words.strip())]
 # С чего начинается файл с кодом. Всё, что начинается иначе, запустить нельзя
 MAGIC = {b'dex\n': 'код Android', b'\x7fELF': 'родная библиотека', b'PK\3\4': 'архив', b'\xca\xfe\xba\xbe': 'код Java', b'#!': 'сценарий'}
 
 
+@functools.cache
 def rule(text):
     """По какому правилу вызов опасный: название и слово из RULES. Свои методы мод зовёт как угодно, поэтому их ищем только по полному имени."""
     full = text.split('(')[0].removesuffix(' =')
@@ -114,21 +118,26 @@ def place(who):
     return re.sub(r'\$\d+', '', who).removeprefix('app.adskip.').replace('$', '.')
 
 
-def scan(code):
-    """Готовый код одного файла. Отвечает: опасные вызовы {место → вызов: сколько}, взятое у TikTok, классы Android и Java, всего обращений."""
-    uses = calls.Code(code).uses()
-    hits, tiktok, plain = Counter(), Counter(), Counter()
+def links(text):
+    """Адреса в тексте: протокол и сайт."""
+    return Counter(set(re.findall(r'\w+://[^/\s]*', text)))
+
+
+def scan(data):
+    """Готовый код одного файла. Отвечает: опасные вызовы {место → вызов: сколько}, {раздел: всё остальное, что нашлось} и всего обращений."""
+    code = calls.Code(data)
+    uses = code.uses()
+    hits, rest = Counter(), {**{part: Counter() for part in NAMED}, LINKS: links('\n'.join(code.strings))}
     for (who, whose, text), n in uses.items():
         if whose == 'has': text = 'method ' + text
-        if text.startswith('native ai.onnxruntime.'): hits['ai.onnxruntime.* → native ai.onnxruntime.*'] += n
+        if text.startswith('native ai.onnxruntime.'): rest[NATIVE][text.split(' ')[1]] = 1
         elif rule(text): hits[f'{place(who)} → {text}'] += n
         elif whose == 'out':
             word, _, name = text.partition(' ')
             kind, name = (name.split('(')[0], word) if word in ('new', 'extends', 'implements') else text.split('(')[0].removesuffix(' =').rsplit('.', 1)
             if kind.endswith('[]'): continue  # у массива один метод, clone
-            if re.match(r'(java|javax|android|dalvik|org\.json)\.', kind): plain[kind] = 1
-            else: tiktok[f'{kind}.{name}'] = 1
-    return hits, tiktok, plain, sum(n for (_, whose, _), n in uses.items() if whose != 'has')
+            rest[PLAIN if re.match(r'(java|javax|android|dalvik|org\.json)\.', kind) else TIKTOK][f'{kind}.{name}'] = 1
+    return hits, rest, sum(n for (_, whose, _), n in uses.items() if whose != 'has')
 
 
 def tags(data):
@@ -191,7 +200,7 @@ def listed(text):
             fresh = True
             first, *rest = re.split(r'\s{2,}', line.strip())
             n = int(rest.pop()[1:]) if rest and rest[-1][0] == '×' else 1
-            for key in [f'{first}.{name}' for name in rest[0].split()] if part in (TIKTOK, PLAIN) else [' → '.join([first, *rest])]:
+            for key in [f'{first}.{name}' for name in rest[0].split()] if part in NAMED else [' → '.join([first, *rest])]:
                 if key in out[part]: raise ValueError(f'в {LIST} две одинаковые строки: {key}')
                 out[part][key], why[part, key] = n, ' '.join(words)
     return out, why
@@ -209,12 +218,11 @@ def look(apk, changes):
                 full = folder + name
                 real[FILES][f'{full} → {kind}'] = 1
                 if kind == 'код Android':
-                    real[full], tiktok, plain, seen[full] = scan(data)
-                    real[TIKTOK] |= tiktok
-                    real[PLAIN] |= plain
+                    real[full], rest, seen[full] = scan(data)
+                    for part in rest: real[part] |= rest[part]
         for tag, a in tags(outer.read('AndroidManifest.xml')):
             if 'name' in a: real[MANIFEST][' '.join([tag, a['name'], *([a['permission']] if 'permission' in a else [])])] = 1
-        real[LINKS].update(set(re.findall(r'\w+://[^/\s]*', outer.read('assets/recipe.txt').decode())))
+        real[LINKS] |= links(outer.read('assets/recipe.txt').decode())
     return real, seen
 
 
@@ -265,6 +273,7 @@ def main():
         sys.exit('\n' + '\n'.join(report))
     done = (f'Просмотрено обращений к Android, Java и TikTok: {total}, команд, добавленных в TikTok: {sum(real[EDITS].values())}. '
             f'Опасных вызовов, о которых не сказано в mod/stealer.txt: 0. Разрешённых: {holes}, у каждого там записано место и причина.')
+    if not ready: ends += ' Команды, добавленные в TikTok, взяты из docs/changes.txt. Такие ли они в этом APK, проверяет mod/check.py.'
     print(f'\nНИЧЕГО НЕ НАШЛИ\n{done}\n{ends}')
     check.note('notice', 'Ничего не нашли', f'TikTok-AdSkip.apk, SHA-256 {mark}\n{done}\n{ends}')
 

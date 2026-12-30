@@ -26,6 +26,7 @@ WAIT = 30 * 60     # секунд ждём антивирусы
 TRIES = 5
 ENOUGH = 40        # если ответило меньше антивирусов, это не проверка
 START, END = '<!-- virustotal -->', '<!-- /virustotal -->'
+AGAIN = '**Повторная проверка.** '
 
 
 class Failed(Exception):
@@ -160,13 +161,18 @@ def scan(facts, key):
     return state, '\n'.join(text)
 
 
-def put(body, text):
-    """Описание релиза с новым результатом. Меняет только своё место между пометками, остальной текст не трогает."""
-    block = f'{START}\n### VirusTotal\n\n{text.strip()}\n{END}'
+def put(body, text, state='clean'):
+    """Описание релиза с новым результатом. Меняет только своё место между пометками, остальной текст не трогает.
+
+    Если новая проверка не вышла, прежний результат остаётся на месте, а о неудаче появляется строка под ним.
+    """
+    block = lambda text: f'{START}\n### VirusTotal\n\n{text.strip()}\n{END}'
     marks = body.count(START), body.count(END)
-    if marks == (0, 0): return f'{body.rstrip()}\n\n{block}\n'.lstrip()
+    if marks == (0, 0): return f'{body.rstrip()}\n\n{block(text)}\n'.lstrip()
     if marks != (1, 1) or body.index(START) > body.index(END): raise Failed('в описании релиза испорчены пометки virustotal, поправь их вручную')
-    return body[:body.index(START)] + block + body[body.index(END) + len(END):]
+    old = body[body.index(START) + len(START):body.index(END)].replace('\r\n', '\n').strip().removeprefix('### VirusTotal').split(AGAIN)[0].strip()
+    if state == 'failed' and '](https://www.virustotal.com/' in old: text = f'{old}\n\n{AGAIN}{text.strip()}'
+    return body[:body.index(START)] + block(text) + body[body.index(END) + len(END):]
 
 
 def main():
@@ -182,9 +188,9 @@ def main():
                 with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f: f.write(f'## VirusTotal о релизе {facts["tag_name"]}\n\n{text}\n')
             if 'GITHUB_OUTPUT' in os.environ:
                 edge = uuid.uuid4().hex
-                with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write(f'state={state}\ntext<<{edge}\n{text}\n{edge}\n')
+                with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write(f'tag={facts["tag_name"]}\nstate={state}\ntext<<{edge}\n{text}\n{edge}\n')
             return
-        body = put(facts['body'] or '', os.environ.get('VT_TEXT', '').strip() or 'Проверка не завершена: запуск оборвался.')
+        body = put(facts['body'] or '', os.environ.get('VT_TEXT', '').strip() or 'Проверка не завершена: запуск оборвался.', os.environ.get('VT_STATE') or 'failed')
         if what == 'show': return print(body)
         with tempfile.TemporaryDirectory() as d:
             file = Path(d) / 'body.md'
