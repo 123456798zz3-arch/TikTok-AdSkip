@@ -25,7 +25,9 @@ COMMON = '--stdout', '--recursive', '--alert-exceeds-max=yes', '--alert-encrypte
 # Ноль здесь означает «без предела». Там, где стоит 2000M, ноль означал бы «не смотреть вовсе»
 LIMITS = {'max-filesize': '2000M', 'max-scansize': '0', 'max-files': '0', 'max-recursion': '100', 'max-dir-recursion': '100', 'max-scantime': '0',
           'pcre-max-filesize': '0', 'max-embeddedpe': '2000M', 'max-htmlnormalize': '2000M', 'max-htmlnotags': '2000M', 'max-scriptnormalize': '2000M',
-          'max-ziptypercg': '2000M'}
+          'max-ziptypercg': '2000M',
+          # Кроме подписей в базах лежат маленькие программы. По умолчанию каждой дают 10 секунд, и на готовом моде одна из них не успевала
+          'bytecode-timeout': str(30 * 60 * 1000)}
 UNITS = {'B': 1, 'KB': 1 << 10, 'KIB': 1 << 10, 'MB': 1 << 20, 'MIB': 1 << 20, 'GB': 1 << 30, 'GIB': 1 << 30}
 
 
@@ -38,7 +40,7 @@ def run(*words):
 def number(n): return f'{n:,}'.replace(',', ' ')
 
 
-def size(n): return f'{n / (1 << 30):.2f} ГБ'.replace('.', ',') if n >= 1 << 30 else f'{n / (1 << 20):.0f} МБ'
+def size(n): return f'{n / 1e9:.2f} ГБ'.replace('.', ',') if n >= 1e9 else f'{n / 1e6:.0f} МБ'
 
 
 def bases(now):
@@ -97,9 +99,10 @@ def volume(text):
 
 def doubts(result, files, weight):
     """Почему эту проверку нельзя назвать чистой. Пустой список: ClamAV посмотрел всё и ничего не нашёл."""
-    code, found, errors, total, _ = result
+    code, found, errors, total, warnings = result
     bad = [f'{Path(path).name}: {"проверен не полностью, " if "Limits.Exceeded" in name else ""}{name}' for path, name in found]
     bad += errors[:10]
+    bad += [f'проверен не полностью, программа из баз не доработала: {line}' for line in warnings if 'failed to run' in line or 'timed out' in line]
     if code: bad.append(f'ClamAV закончил с кодом {code}')
     if total.get('Infected files') != '0': bad.append(f'заражённых файлов: {total.get("Infected files", "неизвестно")}')
     if 'Total errors' in total: bad.append(f'ошибок: {total["Total errors"]}')
