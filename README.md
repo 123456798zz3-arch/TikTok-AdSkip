@@ -18,9 +18,15 @@ APK на 33 МБ, нужен Android 9 или новее и 64-битный пр
 
 Нет. Пароли, коды из SMS, куки и переписку мод не читает и на сторону не отправляет. На слово не верь, проверь сам:
 
-- VirusTotal на 29 декабря 2026: [установщик, 0 из 66](https://www.virustotal.com/gui/file/da87011b9e41c4313e923533fe94e80eddf19216988e16a1023067c486b7023f), [код мода, 0 из 62](https://www.virustotal.com/gui/file/0019684d6a88ae3ce2fd05781ee946dde2617bd36f924be37d4492a8a90e236a). Готовый TikTok с модом антивирусы не видели, он собирается уже на телефоне
+- VirusTotal на 29 декабря 2026: [установщик, 0 из 66](https://www.virustotal.com/gui/file/da87011b9e41c4313e923533fe94e80eddf19216988e16a1023067c486b7023f), [код мода, 0 из 62](https://www.virustotal.com/gui/file/0019684d6a88ae3ce2fd05781ee946dde2617bd36f924be37d4492a8a90e236a). Готовый TikTok с модом туда не отправляем: почти весь он состоит из кода TikTok, раздавать его нельзя
 - [Песочница](https://www.virustotal.com/gui/file/da87011b9e41c4313e923533fe94e80eddf19216988e16a1023067c486b7023f/behavior) вредного не нашла, но открыла только первый экран и «Установить» не нажимала
-- [Сервер GitHub собрал код из исходников и сравнил с тем, что лежит в APK](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml). Зелёное «passing» значит, что всё совпало: [![итог последней сверки](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml/badge.svg)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml)
+
+Дальше значки живые: их обновляет GitHub после каждого запуска. Зелёное «passing» значит, что проверка прошла, нажми на значок и увидишь результат.
+
+- [![сверка с исходниками](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/check.yml) GitHub собирает код из исходников и сравнивает с тем, что лежит в APK
+- [![антивирус ClamAV](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/clamav.yml/badge.svg?branch=main)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/clamav.yml) антивирус ClamAV со свежими базами смотрит установщик и готовый TikTok с модом, целиком и по частям
+- [![не стилер ли](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/stealer.yml/badge.svg?branch=main)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/stealer.yml) скрипт ищет в готовом коде чтение паролей, куки, SMS, контактов и отправку данных. Написал его автор мода, ловит он только то, что в нём перечислено
+- [![VirusTotal](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/virustotal.yml/badge.svg?event=release)](https://github.com/123456798zz3-arch/TikTok-AdSkip/actions/workflows/virustotal.yml) каждый новый выпуск сам уходит на VirusTotal, счёт и ссылки появятся в описании [релиза](https://github.com/123456798zz3-arch/TikTok-AdSkip/releases/latest). Пока написано «no status», новых выпусков ещё не было
 
 Откуда в отчётах страшные слова, чего проверки не доказывают и как их повторить, написано в [SECURITY.md](SECURITY.md).
 
