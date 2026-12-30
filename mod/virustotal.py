@@ -161,17 +161,18 @@ def scan(facts, key):
     return state, '\n'.join(text)
 
 
-def put(body, text, state='clean'):
+def put(body, text, state='clean', mark=''):
     """Описание релиза с новым результатом. Меняет только своё место между пометками, остальной текст не трогает.
 
-    Если новая проверка не вышла, прежний результат остаётся на месте, а о неудаче появляется строка под ним.
+    Если новая проверка не вышла, прежний результат остаётся на месте, а о неудаче появляется строка под ним. Но только если он про тот же
+    APK, mark это его SHA-256: описание могли скопировать из прошлого выпуска вместе с чужим результатом.
     """
     block = lambda text: f'{START}\n### VirusTotal\n\n{text.strip()}\n{END}'
     marks = body.count(START), body.count(END)
     if marks == (0, 0): return f'{body.rstrip()}\n\n{block(text)}\n'.lstrip()
     if marks != (1, 1) or body.index(START) > body.index(END): raise Failed('в описании релиза испорчены пометки virustotal, поправь их вручную')
     old = body[body.index(START) + len(START):body.index(END)].replace('\r\n', '\n').strip().removeprefix('### VirusTotal').split(AGAIN)[0].strip()
-    if state == 'failed' and '](https://www.virustotal.com/' in old: text = f'{old}\n\n{AGAIN}{text.strip()}'
+    if state == 'failed' and mark and f']({PAGE.format(mark)})' in old: text = f'{old}\n\n{AGAIN}{text.strip()}'
     return body[:body.index(START)] + block(text) + body[body.index(END) + len(END):]
 
 
@@ -190,12 +191,15 @@ def main():
                 edge = uuid.uuid4().hex
                 with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f: f.write(f'tag={facts["tag_name"]}\nstate={state}\ntext<<{edge}\n{text}\n{edge}\n')
             return
-        body = put(facts['body'] or '', os.environ.get('VT_TEXT', '').strip() or 'Проверка не завершена: запуск оборвался.', os.environ.get('VT_STATE') or 'failed')
+        mark = next((a.get('digest') or '' for a in facts['assets'] if a['name'] == APK), '').removeprefix('sha256:')
+        text = os.environ.get('VT_TEXT', '').strip() or 'Проверка не завершена: запуск оборвался.'
+        body = put(facts['body'] or '', text, os.environ.get('VT_STATE') or 'failed', mark)
         if what == 'show': return print(body)
         with tempfile.TemporaryDirectory() as d:
             file = Path(d) / 'body.md'
             file.write_bytes(body.encode())
-            gh('-X', 'PATCH', f'repos/{REPO}/releases/{facts["id"]}', '-F', f'body=@{file}')
+            # Метку называем прямо: без неё GitHub отцепит её от релиза, и ссылки на скачивание сломаются
+            gh('-X', 'PATCH', f'repos/{REPO}/releases/{facts["id"]}', '-f', f'tag_name={facts["tag_name"]}', '-F', f'body=@{file}')
         print('Описание релиза обновлено')
     except Failed as e:
         check.note('error', 'VirusTotal', str(e))

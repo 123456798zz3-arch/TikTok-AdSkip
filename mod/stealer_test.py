@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, 'mod')
 import check, stealer
-from stealer import EDITS, FILES, LINKS, LIST, MANIFEST, PATTERNS, PLAIN, RULES, TIKTOK
+from stealer import EDITS, FILES, LINKS, LIST, MANIFEST, NATIVE, PATTERNS, PLAIN, RULES, TIKTOK
 
 MOD = 'mod.zip/add/classes58.dex'
 # Что подделке дано: c приложение, a экран, v кнопка, t надпись, i просьба к другому приложению, h соединение, o что угодно
@@ -244,11 +244,13 @@ FAKES = {
         implements java.lang.reflect.InvocationHandler''',
     TIKTOK: '''
         com.ss.android.ugc.aweme.account.AccountService.token();
-        com.ss.android.ugc.aweme.profile.model.User.getSecUid();''',
+        com.ss.android.ugc.aweme.profile.model.User.getSecUid();
+        com.ss.android.ugc.aweme.awemeservice.AwemeService.LIZ();''',
     PLAIN: '''
         ((android.app.KeyguardManager) o).isDeviceSecure();
         new java.util.Timer();
-        a.finishAffinity();''',
+        a.finishAffinity();
+        t.toString().indexOf("b");''',
     LINKS: '''
         t.setText("https://example.com/");''',
 }
@@ -271,15 +273,22 @@ SAME = {
               'long file(java.util.List<String> l, java.io.File f, Meter m, java.util.function.BooleanSupplier n) { '
               '((java.net.HttpURLConnection) (Object) f).setRequestProperty("Cookie", "1"); return 0; }'),
 }
-# Чужой код, который нужен подделкам. Сам он не проверяется
+# Классы с чужими именами внутри кода мода. Настоящий AccountService лежит в TikTok, на телефоне сработал бы он, а вызов выглядит своим
+PLANTED = {
+    'заглушка вместо класса TikTok': (TIKTOK, ('app/adskip/Fake{token}', 'com/ss/android/ugc/aweme/account/AccountService')),
+    'метод ONNX Runtime со знакомым именем': (NATIVE, ('ai/onnxruntime/OrtLoraAdapter',)),
+}
+# Чужой код, который нужен подделкам. Сам он не проверяется, кроме того, что назван в PLANTED
 OTHERS = {
     'app/adskip/Clip': 'class Clip { static class Source {} }',
     'app/adskip/setup/Fetch': 'public class Fetch { public static void run() {} }',
     'ai/onnxruntime/OrtSession': 'public class OrtSession { public static class SessionOptions { public static void registerCustomOpLibrary(String s) {} } }',
+    'ai/onnxruntime/OrtLoraAdapter': 'class OrtLoraAdapter { static native void close(String s); }',
+    'com/ss/android/ugc/aweme/awemeservice/AwemeService': 'public class AwemeService { public static void LIZ() {} }',
     'com/ss/android/ugc/aweme/account/AccountService': 'public class AccountService { public static String token() { return ""; } }',
     'com/ss/android/ugc/aweme/profile/model/User': 'public class User { public static String getSecUid() { return ""; } }',
 }
-CLEAN = 't.setText("AdSkip"); t.setOnClickListener(x -> t.setText(String.valueOf(Math.max(1, 2))));'
+CLEAN = 't.setText("AdSkip"); t.setOnClickListener(x -> t.setText(String.valueOf(o)));'
 
 
 def lines():
@@ -368,6 +377,11 @@ def main():
     hidden = check.dex(work / 'hidden', '--min-api', '26', *(work / 'classes/app/adskip' / f'{name}.class' for name in ('Face', 'Hidden')))
     missed += [f'{title}: вызов через свой интерфейс' for title in HIDDEN[0] - caught(hidden)]
     print(f'Вызовы Android через свой интерфейс: {len(HIDDEN[0])}')
+    token = next(n for n, (_, line) in enumerate(fakes) if 'AccountService.token' in line)
+    for n, (what, (title, names)) in enumerate(PLANTED.items()):
+        data = check.dex(work / f'planted{n}', '--min-api', '26', *(work / 'classes' / f'{name.format(token=token)}.class' for name in names))
+        if title not in caught(data): missed.append(f'{title}: {what}')
+    print(f'Классы с чужими именами: {len(PLANTED)}')
     if caught(code[f'Fake{len(fakes)}']): missed.append(f'сработала на безобидном: {CLEAN}')
     missed += [f'{title}: ни одна подделка не проверяет слово {word}' for title, word, _ in PATTERNS if (title, word) not in met]
 
@@ -399,12 +413,12 @@ def main():
             missed += [f'{title}: в целом файле мода не нашлось {line}' for n, (title, line) in enumerate(fakes) if title in RULES and f'Fake{n}' not in places]
     print(f'Испорченные копии APK: {len(copies)}')
 
-    total = len(fakes) + len(SAME) + len(HIDDEN[0]) + len(lists) + len(copies)
+    total = len(fakes) + len(SAME) + len(HIDDEN[0]) + len(PLANTED) + len(lists) + len(copies)
     if missed:
         check.note('error', 'Проверка пропустила подделку', '\n'.join(missed[:40]))
         sys.exit('\nПРОПУЩЕНО\n' + '\n'.join(missed))
     print(f'\nПОЙМАНЫ ВСЕ ПОДДЕЛКИ: {total}')
-    check.note('notice', 'Подделки пойманы', f'Подделок {total}, пойманы все: лишний код {len(fakes) + len(SAME) + len(HIDDEN[0])}, испорченные списки команд {len(lists)}, испорченные APK {len(copies)}. Какие, видно в mod/stealer_test.py')
+    check.note('notice', 'Подделки пойманы', f'Подделок {total}, пойманы все: лишний код {len(fakes) + len(SAME) + len(HIDDEN[0]) + len(PLANTED)}, испорченные списки команд {len(lists)}, испорченные APK {len(copies)}. Какие, видно в mod/stealer_test.py')
 
 
 if __name__ == '__main__': main()

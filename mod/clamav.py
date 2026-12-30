@@ -9,7 +9,7 @@
 
 В конце он проверяет себя: кладёт в копии обоих APK тестовый вирус EICAR и ставит маленькие пределы. Каждая такая проба должна стать красной.
 """
-import datetime, email.utils, os, re, shutil, subprocess, sys, zipfile
+import datetime, email.utils, io, os, re, shutil, struct, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -26,8 +26,12 @@ COMMON = '--stdout', '--recursive', '--alert-exceeds-max=yes', '--alert-encrypte
 LIMITS = {'max-filesize': '2000M', 'max-scansize': '0', 'max-files': '0', 'max-recursion': '100', 'max-dir-recursion': '100', 'max-scantime': '0',
           'pcre-max-filesize': '0', 'max-embeddedpe': '2000M', 'max-htmlnormalize': '2000M', 'max-htmlnotags': '2000M', 'max-scriptnormalize': '2000M',
           'max-ziptypercg': '2000M',
-          # Кроме подписей в базах лежат маленькие программы. По умолчанию каждой дают 10 секунд, и на готовом моде одна из них не успевала
-          'bytecode-timeout': str(30 * 60 * 1000)}
+          # Кроме подписей в базах лежат маленькие программы. По умолчанию каждой дают 10 секунд, здесь минуту. Не успела: ошибка
+          'bytecode-timeout': str(60 * 1000)}
+# Кроме одной. Она ищет в APK две дыры Android 2013 года и для этого сравнивает имена файлов каждое с каждым:
+# https://blog.talosintelligence.com/bytecode-covering-android/. В готовом моде 23 тысячи файлов, и ей не хватило даже получаса. На установщике
+# она успевает, а в готовом моде те же две дыры ищет функция holes
+SLOW = 'BC.Legacy.Exploit.Andr-2.{Extra_Field,Master_Key}'
 UNITS = {'B': 1, 'KB': 1 << 10, 'KIB': 1 << 10, 'MB': 1 << 20, 'MIB': 1 << 20, 'GB': 1 << 30, 'GIB': 1 << 30}
 
 
@@ -97,12 +101,47 @@ def volume(text):
     return float(m[1]) * UNITS[m[2].upper()] if m else 0
 
 
-def doubts(result, files, weight):
-    """Почему эту проверку нельзя назвать чистой. Пустой список: ClamAV посмотрел всё и ничего не нашёл."""
+def holes(file):
+    """Две дыры Android 2013 года, из-за которых в подписанный APK подкладывали чужие файлы: Master Key и Extra Field. Отвечает, где они есть.
+
+    Первая: два файла с одним именем, Android проверял один, а запускал другой. Вторая: длина в заголовке от 32768, Android считал её
+    отрицательной и читал не то место. Заодно имя файла сверяется с тем, что записано перед самим файлом.
+    """
+    out, seen = [], set()
+    with zipfile.ZipFile(file) as z:
+        for item in z.infolist():
+            z.fp.seek(item.header_offset)
+            name, extra = struct.unpack('<26xHH', z.fp.read(30))
+            if item.filename in seen: out.append(f'два файла с именем {item.filename}')
+            seen.add(item.filename)
+            if max(name, extra, len(item.extra), len(item.comment)) >= 0x8000: out.append(f'слишком длинный заголовок у {item.filename}')
+            if z.fp.read(name) != item.orig_filename.encode('utf-8' if item.flag_bits & 0x800 else 'cp437'): out.append(f'два разных имени у {item.filename}')
+    return out
+
+
+def holed():
+    """Крошечные архивы с такими дырами: на каждом holes обязана сработать."""
+    def pack(*names, extra=b''):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w') as z:
+            for name in names:
+                item = zipfile.ZipInfo(name)
+                item.extra = extra
+                z.writestr(item, b'dex')
+        return data.getvalue()
+    pair = pack('classes.dex', 'classes.dey')
+    return {'Master Key': pair.replace(b'classes.dey', b'classes.dex'), 'Extra Field': pack('classes.dex', extra=struct.pack('<HH', 0xcafe, 0x7ffc) + bytes(0x7ffc)),
+            'другое имя в заголовке': pair.replace(b'classes.dey', b'classes.dez', 1)}
+
+
+def doubts(result, files, weight, slow=False):
+    """Почему эту проверку нельзя назвать чистой. Пустой список: ClamAV посмотрел всё и ничего не нашёл. slow: программе SLOW можно не успеть."""
     code, found, errors, total, warnings = result
     bad = [f'{Path(path).name}: {"проверен не полностью, " if "Limits.Exceeded" in name else ""}{name}' for path, name in found]
     bad += errors[:10]
-    bad += [f'проверен не полностью, программа из баз не доработала: {line}' for line in warnings if 'failed to run' in line or 'timed out' in line]
+    # Про каждую такую программу ClamAV пишет две строки: «timed out» без имени и «failed to run» с именем
+    late = [line for line in warnings if 'failed to run' in line] or [line for line in warnings if 'timed out' in line]
+    bad += [f'проверен не полностью, программа из баз не доработала: {line}' for line in late if not (slow and f"'{SLOW}'" in line and 'time limit' in line)]
     if code: bad.append(f'ClamAV закончил с кодом {code}')
     if total.get('Infected files') != '0': bad.append(f'заражённых файлов: {total.get("Infected files", "неизвестно")}')
     if 'Total errors' in total: bad.append(f'ошибок: {total["Total errors"]}')
@@ -164,17 +203,27 @@ def main():
     with ThreadPoolExecutor(3) as pool:  # каждому ClamAV нужно больше гигабайта памяти
         results = list(pool.map(lambda job: scan(job[1], **job[2]), jobs + [t[:3] for t in tests]))
 
-    bad, seen, signatures = [], [], 0
+    bad, seen, signatures, late = [], [], 0, False
     for (what, path, _), result in zip(jobs, results):
         mine = here.get(path, [path])
         weight = sum(p.stat().st_size for p in mine)
         signatures = result[3].get('Known viruses', '0')
-        reasons = doubts(result, len(mine), weight)
+        reasons = doubts(result, len(mine), weight, slow=path == mod)
+        late = late or path == mod and any(SLOW in line for line in result[4])
         for path, name in result[1]: print(f'  {names.get(Path(path), path)}: {name}')
         for line in result[4][:5]: print(f'  {line}')
         bad += [f'{what}: {reason}' for reason in reasons]
         seen.append((what, len(mine), size(weight), result[3].get('Time', '').split(' (')[0], 'ничего не нашёл' if not reasons else 'НЕ ЧИСТО'))
         print(*seen[-1], sep=' | ', flush=True)
+    for what, path in ('установщике', release), ('готовом моде', mod):
+        found = holes(path)
+        bad += [f'дыра в {what}: {reason}' for reason in found[:10]]
+        seen.append((f'Две старые дыры Android в {what}, ищет mod/clamav.py', '', '', '', 'НАШЛИСЬ' if found else 'нет'))
+        print(*seen[-1], sep=' | ', flush=True)
+    missed = [name for name, data in holed().items() if not holes(io.BytesIO(data))]
+    bad += [f'проба не сработала: дыра {name}' for name in missed]
+    seen.append(('Проба: архивы с этими дырами', '', '', '', 'НЕ ПОЙМАЛ' if missed else 'поймал все'))
+    print(*seen[-1], sep=' | ', flush=True)
     for (what, _, _, word), (code, found, _, total, _) in zip(tests, results[len(jobs):]):
         said = [name for _, name in found]
         fine = code and said and all(word in name.lower() for name in said)
@@ -184,6 +233,8 @@ def main():
 
     base = f'ClamAV {engine}, базы {version} от {built:%d.%m.%Y}, подписей {number(int(signatures))}'
     what = f'Проверены оба APK целиком ({size(release.stat().st_size + mod.stat().st_size)}) и {number(len(files))} файлов из них по отдельности'
+    if late: what += (f'. На готовом моде за минуту не успела одна программа из баз, {SLOW}: она ищет две дыры Android 2013 года. '
+                      'Их там проверил сам сценарий' + (', таких дыр нет' if not bad else ''))
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
             f.write(f'## Антивирус ClamAV: {"ничего не нашёл" if not bad else "есть вопросы"}\n\n{base}. {what}.\n\n| Что | Файлов | Весит | Время | Ответ |\n|---|---|---|---|---|\n')

@@ -9,7 +9,9 @@ TikTok. Ищет не слова, а вызовы: кто, откуда и чт�
 
 1. Есть вызов из списка RULES, которого нет среди исключений. Исключения с причинами лежат в mod/stealer.txt. Каждое привязано к одному
    месту в коде: тот же вызов из другого места или лишний раз из того же места уже ошибка.
-2. Мод взял у TikTok, Android, Java или библиотеки ONNX Runtime что-то кроме перечисленного там же, хотя бы один новый метод.
+2. Мод взял у TikTok, Android, Java или библиотеки ONNX Runtime что-то кроме перечисленного там же, хотя бы один новый метод. Методы с
+   одним именем и разными параметрами считаются разными. Сюда же попадает класс мода с чужим именем: на телефоне вместо него сработал бы
+   настоящий.
 3. В APK есть лишний файл, лишнее разрешение или новый адрес: адреса ищутся и в самом коде, и в списке для скачивания.
 
 Чего проверка не видит. Этот сценарий написал автор мода, и ловит он только то, что в нём перечислено. Он видит, какие вызовы есть в коде,
@@ -128,16 +130,16 @@ def scan(data):
     code = calls.Code(data)
     uses = code.uses()
     hits, rest = Counter(), {**{part: Counter() for part in NAMED}, LINKS: links('\n'.join(code.strings))}
-    for (who, whose, text), n in uses.items():
+    whose_kind = lambda name: PLAIN if re.match(r'(java|javax|android|dalvik|org\.json)\.', name) else TIKTOK
+    for kind in map(calls.human, code.classes):
+        if not kind.startswith(OURS): rest[whose_kind(kind)][f'{kind}.class'] = 1
+    for (who, whose, text, name), n in uses.items():
+        name = name.replace(' ', '')
         if whose == 'has': text = 'method ' + text
-        if text.startswith('native ai.onnxruntime.'): rest[NATIVE][text.split(' ')[1]] = 1
+        if text.startswith('native ai.onnxruntime.'): rest[NATIVE][name] = 1
         elif rule(text): hits[f'{place(who)} → {text}'] += n
-        elif whose == 'out':
-            word, _, name = text.partition(' ')
-            kind, name = (name.split('(')[0], word) if word in ('new', 'extends', 'implements') else text.split('(')[0].removesuffix(' =').rsplit('.', 1)
-            if kind.endswith('[]'): continue  # у массива один метод, clone
-            rest[PLAIN if re.match(r'(java|javax|android|dalvik|org\.json)\.', kind) else TIKTOK][f'{kind}.{name}'] = 1
-    return hits, rest, sum(n for (_, whose, _), n in uses.items() if whose != 'has')
+        elif whose == 'out' and not name.endswith('[].clone()'): rest[whose_kind(name)][name] = 1  # у массива один метод, clone
+    return hits, rest, sum(n for (_, whose, *_), n in uses.items() if whose != 'has')
 
 
 def tags(data):

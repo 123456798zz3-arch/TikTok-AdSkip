@@ -358,44 +358,44 @@
 [Код TikTok]
 
 Ролик из ленты: реклама ли это, чей он, сколько длится, где лежат видео, фото и субтитры
-  com.ss.android.ugc.aweme.feed.model.Aweme  getAid getAuthor getAwemeType getBrandContentAccounts getCommerceVideoAuthInfo getForwardItem getPhotoModeImageInfo getStarAtlasOrderId getVideo isPaidContent isSubOnlyVideo
-  com.ss.android.ugc.aweme.feed.model.AwemeExtKt  isAdTraffic isMonetizationTraffic
+  com.ss.android.ugc.aweme.feed.model.Aweme  getAid() getAuthor() getAwemeType() getBrandContentAccounts() getCommerceVideoAuthInfo() getForwardItem() getPhotoModeImageInfo() getStarAtlasOrderId() getVideo() isPaidContent() isSubOnlyVideo()
+  com.ss.android.ugc.aweme.feed.model.AwemeExtKt  isAdTraffic(Aweme) isMonetizationTraffic(Aweme)
   com.ss.android.ugc.aweme.commerce.AwemeCommerceStruct  brandedContentType
-  com.ss.android.ugc.aweme.feed.model.Video  getCaptionModel getDuration getRawBitRate h264PlayAddrValue playAddrBytevc1Value playAddrValue
-  com.ss.android.ugc.aweme.feed.model.VideoUrlModel  getSourceId
-  com.ss.android.ugc.aweme.feed.model.BitRate  getHdrBit getPlayAddr getSize isBytevc1 isDash
-  com.ss.android.ugc.aweme.base.model.UrlModel  getHeight getSize getUrlList getWidth getaK
+  com.ss.android.ugc.aweme.feed.model.Video  getCaptionModel() getDuration() getRawBitRate() h264PlayAddrValue playAddrBytevc1Value playAddrValue
+  com.ss.android.ugc.aweme.feed.model.VideoUrlModel  getSourceId()
+  com.ss.android.ugc.aweme.feed.model.BitRate  getHdrBit() getPlayAddr() getSize() isBytevc1() isDash()
+  com.ss.android.ugc.aweme.base.model.UrlModel  getHeight() getSize() getUrlList() getWidth() getaK()
   com.ss.android.ugc.aweme.feed.model.CaptionModel  captionList
   com.ss.android.ugc.aweme.feed.model.CaptionItemModel  format isOriginalCaption url urlList
   com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo  imageList
   com.ss.android.ugc.aweme.feed.model.PhotoModeImageUrlModel  displayImageNoWatermark
-  com.ss.android.ugc.aweme.awemeservice.AwemeService  LIZ new
+  com.ss.android.ugc.aweme.awemeservice.AwemeService  LIZ(String) new()
 
 Ник автора ролика: по нему и номеру ролика складывается ссылка для жалобы
-  com.ss.android.ugc.aweme.profile.model.User  getUniqueId
+  com.ss.android.ugc.aweme.profile.model.User  getUniqueId()
 
 Списки роликов: рекомендации, подписки и друзья
-  com.ss.android.ugc.aweme.feed.model.FeedItemList  getFetchType getItems preloadAds setItems
-  com.ss.android.ugc.aweme.follow.presenter.FollowFeedList  getItems getLastViewData setItems setLastViewData
-  com.ss.android.ugc.aweme.follow.presenter.FollowFeed  getAweme getFeedType
-  com.ss.android.ugc.aweme.follow.LastViewData  index lastViewHint new
+  com.ss.android.ugc.aweme.feed.model.FeedItemList  getFetchType() getItems() preloadAds setItems(List)
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeedList  getItems() getLastViewData() setItems(List) setLastViewData(LastViewData)
+  com.ss.android.ugc.aweme.follow.presenter.FollowFeed  getAweme() getFeedType()
+  com.ss.android.ugc.aweme.follow.LastViewData  index lastViewHint new(int,String)
   com.ss.android.ugc.aweme.friendstab.api.FriendsFeedResponse  friendFeedData
-  com.ss.android.ugc.aweme.feed.model.friends.FriendsFeed  getAweme getFeedType
+  com.ss.android.ugc.aweme.feed.model.friends.FriendsFeed  getAweme() getFeedType()
 
 Что сейчас на экране
-  com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel  LLJLL getActivity getAwemeList getCurrentAweme
-  com.ss.android.ugc.aweme.feed.controller.PlayerController  LJJIIJ
-  com.ss.android.ugc.feed.platform.panel.playbutton.PlayButtonComponentTemp  Bh0
-  com.ss.android.ugc.aweme.utils.ActivityStack  getTopActivity isAppBackGround
+  com.ss.android.ugc.aweme.feed.panel.BaseListFragmentPanel  LLJLL getActivity() getAwemeList() getCurrentAweme()
+  com.ss.android.ugc.aweme.feed.controller.PlayerController  LJJIIJ()
+  com.ss.android.ugc.feed.platform.panel.playbutton.PlayButtonComponentTemp  Bh0()
+  com.ss.android.ugc.aweme.utils.ActivityStack  getTopActivity() isAppBackGround()
   com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage  aweme
 
 Надпись тем же шрифтом, что у TikTok
-  com.bytedance.tux.input.TuxTextView  new setTuxFont
+  com.bytedance.tux.input.TuxTextView  new(Context) setTuxFont(int)
 
 Анкета, по которой TikTok при запуске решает, какая у телефона страна. Мод заполняет её заново
-  com.bytedance.i18n.region.network.model.RequestModel  new appStoreInfo locale locationSdkRequestModel scene simInfo systemLanguage systemRegion timestamp timezone timezoneType triggerMsgId vpnProxyInfo
-  com.bytedance.i18n.region.network.model.AppStoreInfo  new countryCode hasGms isCache
-  com.bytedance.i18n.region.network.model.SimInfoModel  new types
+  com.bytedance.i18n.region.network.model.RequestModel  new(String,String,String,String,String,String,String,Integer,AppStoreInfo,VpnProxyInfo,int,String,long,LocationSdkRequestModel,List) appStoreInfo locale locationSdkRequestModel scene simInfo systemLanguage systemRegion timestamp timezone timezoneType triggerMsgId vpnProxyInfo
+  com.bytedance.i18n.region.network.model.AppStoreInfo  new(String,boolean,boolean) countryCode hasGms isCache
+  com.bytedance.i18n.region.network.model.SimInfoModel  new(String,String,String,String,boolean,List) types
 
 
 # Что лежит в APK
@@ -479,253 +479,253 @@ TikTok с APKPure и страница, где его можно скачать �
 [Методы ONNX Runtime]
 
 Библиотека запускает нейросеть. Это методы, которые написаны на C++ и лежат в libonnxruntime4j_jni.so, сами файлы сравнивает mod/check.py
-  ai.onnxruntime.OnnxMap  close getDoubleValues getFloatValues getLongKeys getLongValues getStringKeys getStringValues
-  ai.onnxruntime.OnnxRuntime  getAvailableProviders initialiseAPIBase initialiseCompileAPIBase initialiseTrainingAPIBase initialiseVersion
-  ai.onnxruntime.OnnxSequence  close getMaps getTensors
-  ai.onnxruntime.OnnxSparseTensor  close createCSRCSparseTensorFromBuffer createSparseTensorFromBuffer getIndicesBuffer getIndicesShape getInnerIndicesBuffer getInnerIndicesShape getValuesBuffer getValuesShape
-  ai.onnxruntime.OnnxTensor  close createString createStringTensor createTensorFromBuffer getBool getBuffer getByte getDouble getFloat getInt getLong getShort getString getStringArray
-  ai.onnxruntime.OrtAllocator  closeAllocator
-  ai.onnxruntime.OrtEnvironment  close createHandle getDefaultAllocator getEpDevices getModelCompatibilityForEpDevices registerExecutionProviderLibrary setTelemetry unregisterExecutionProviderLibrary
-  ai.onnxruntime.OrtEnvironment$ThreadingOptions  closeThreadingOptions createThreadingOptions setGlobalDenormalAsZero setGlobalInterOpNumThreads setGlobalIntraOpNumThreads setGlobalSpinControl
-  ai.onnxruntime.OrtEpDevice  getDeviceHandle getEpMetadata getEpName getEpOptions getEpVendor
-  ai.onnxruntime.OrtHardwareDevice  getDeviceId getDeviceType getMetadata getVendor getVendorId
-  ai.onnxruntime.OrtLoraAdapter  close createLoraAdapter createLoraAdapterFromArray createLoraAdapterFromBuffer
-  ai.onnxruntime.OrtModelCompilationOptions  close compileModel createFromSessionOptions setCompilationFlags setEpContextEmbedMode setInputModelFromBuffer setInputModelPath setOutputExternalInitializersPath setOutputModelPath
-  ai.onnxruntime.OrtSession  closeSession constructMetadata createSession endProfiling getInputInfo getInputNames getNumInputs getNumOutputs getOutputInfo getOutputNames getProfilingStartTimeInNs run
-  ai.onnxruntime.OrtSession$RunOptions  addActiveLoraAdapter addRunConfigEntry close createRunOptions getLogLevel getLogVerbosityLevel getRunTag setLogLevel setLogVerbosityLevel setRunTag setTerminate
-  ai.onnxruntime.OrtSession$SessionOptions  addACL addCPU addCUDA addCUDAV2 addConfigEntry addCoreML addDirectML addDnnl addExecutionProvider addExternalInitializers addFreeDimensionOverrideByName addInitializer addNnapi addOpenVINO addROCM addTensorrt addTensorrtV2 addTvm closeCustomLibraries closeOptions createOptions disablePerSessionThreads disableProfiling enableProfiling registerCustomOpLibrary registerCustomOpsUsingFunction setCPUArenaAllocator setDeterministicCompute setExecutionMode setInterOpNumThreads setIntraOpNumThreads setLoggerId setMemoryPatternOptimization setOptimizationLevel setOptimizationModelFilePath setSessionLogLevel setSessionLogVerbosityLevel
-  ai.onnxruntime.OrtTrainingSession  closeSession createTrainingSession evalStep exportModelForInference getEvalInputNames getEvalOutputNames getLearningRate getTrainInputNames getTrainOutputNames lazyResetGrad optimizerStep registerLinearLRScheduler schedulerStep setLearningRate setSeed trainStep
-  ai.onnxruntime.OrtTrainingSession$OrtCheckpointState  addProperty close getFloatProperty getIntProperty getStringProperty loadCheckpoint saveCheckpoint
-  ai.onnxruntime.providers.OrtCUDAProviderOptions  applyToNative close create
-  ai.onnxruntime.providers.OrtTensorRTProviderOptions  applyToNative close create
+  ai.onnxruntime.OnnxMap  close(long,long) getDoubleValues(long,long,long) getFloatValues(long,long,long) getLongKeys(long,long,long) getLongValues(long,long,long) getStringKeys(long,long,long) getStringValues(long,long,long)
+  ai.onnxruntime.OnnxRuntime  getAvailableProviders(long) initialiseAPIBase(int) initialiseCompileAPIBase(long) initialiseTrainingAPIBase(long,int) initialiseVersion()
+  ai.onnxruntime.OnnxSequence  close(long,long) getMaps(long,long,long) getTensors(long,long,long)
+  ai.onnxruntime.OnnxSparseTensor  close(long,long) createCSRCSparseTensorFromBuffer(long,long,Buffer,int,long,Buffer,int,long,Buffer,int,long[],long[],int) createSparseTensorFromBuffer(long,long,Buffer,int,long,Buffer,int,long[],long[],long[],int,int) getIndicesBuffer(long,long) getIndicesShape(long,long) getInnerIndicesBuffer(long,long) getInnerIndicesShape(long,long) getValuesBuffer(long,long) getValuesShape(long,long)
+  ai.onnxruntime.OnnxTensor  close(long,long) createString(long,long,String) createStringTensor(long,long,Object[],long[]) createTensorFromBuffer(long,long,Buffer,int,long,long[],int) getBool(long,long) getBuffer(long,long) getByte(long,long,int) getDouble(long,long) getFloat(long,long,int) getInt(long,long,int) getLong(long,long,int) getShort(long,long,int) getString(long,long) getStringArray(long,long,String[])
+  ai.onnxruntime.OrtAllocator  closeAllocator(long,long)
+  ai.onnxruntime.OrtEnvironment  close(long,long) createHandle(long,int,String) createHandle(long,int,String,long) getDefaultAllocator(long) getEpDevices(long,long) getModelCompatibilityForEpDevices(long,long[],String) registerExecutionProviderLibrary(long,long,String,String) setTelemetry(long,long,boolean) unregisterExecutionProviderLibrary(long,long,String)
+  ai.onnxruntime.OrtEnvironment$ThreadingOptions  closeThreadingOptions(long,long) createThreadingOptions(long) setGlobalDenormalAsZero(long,long) setGlobalInterOpNumThreads(long,long,int) setGlobalIntraOpNumThreads(long,long,int) setGlobalSpinControl(long,long,int)
+  ai.onnxruntime.OrtEpDevice  getDeviceHandle(long,long) getEpMetadata(long,long) getEpName(long,long) getEpOptions(long,long) getEpVendor(long,long)
+  ai.onnxruntime.OrtHardwareDevice  getDeviceId(long,long) getDeviceType(long,long) getMetadata(long,long) getVendor(long,long) getVendorId(long,long)
+  ai.onnxruntime.OrtLoraAdapter  close(long,long) createLoraAdapter(long,String,long) createLoraAdapterFromArray(long,byte[],long) createLoraAdapterFromBuffer(long,ByteBuffer,int,int,long)
+  ai.onnxruntime.OrtModelCompilationOptions  close(long,long) compileModel(long,long,long,long) createFromSessionOptions(long,long,long,long) setCompilationFlags(long,long,long,int) setEpContextEmbedMode(long,long,long,boolean) setInputModelFromBuffer(long,long,long,ByteBuffer,long,long) setInputModelPath(long,long,long,String) setOutputExternalInitializersPath(long,long,long,String,long) setOutputModelPath(long,long,long,String)
+  ai.onnxruntime.OrtSession  closeSession(long,long) constructMetadata(long,long,long) createSession(long,long,ByteBuffer,int,int,long) createSession(long,long,String,long) createSession(long,long,byte[],long) endProfiling(long,long,long) getInputInfo(long,long,long) getInputNames(long,long,long) getNumInputs(long,long) getNumOutputs(long,long) getOutputInfo(long,long,long) getOutputNames(long,long,long) getProfilingStartTimeInNs(long,long) run(long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long)
+  ai.onnxruntime.OrtSession$RunOptions  addActiveLoraAdapter(long,long,long) addRunConfigEntry(long,long,String,String) close(long,long) createRunOptions(long) getLogLevel(long,long) getLogVerbosityLevel(long,long) getRunTag(long,long) setLogLevel(long,long,int) setLogVerbosityLevel(long,long,int) setRunTag(long,long,String) setTerminate(long,long,boolean)
+  ai.onnxruntime.OrtSession$SessionOptions  addACL(long,long,boolean) addCPU(long,long,int) addCUDA(long,long,int) addCUDAV2(long,long,long) addConfigEntry(long,long,String,String) addCoreML(long,long,int) addDirectML(long,long,int) addDnnl(long,long,int) addExecutionProvider(long,long,String,String[],String[]) addExecutionProvider(long,long,long,long[],String[],String[]) addExternalInitializers(long,long,String[],long[]) addFreeDimensionOverrideByName(long,long,String,long) addInitializer(long,long,String,long) addNnapi(long,long,int) addOpenVINO(long,long,String) addROCM(long,long,int) addTensorrt(long,long,int) addTensorrtV2(long,long,long) addTvm(long,long,String) closeCustomLibraries(long[]) closeOptions(long,long) createOptions(long) disablePerSessionThreads(long,long) disableProfiling(long,long) enableProfiling(long,long,String) registerCustomOpLibrary(long,long,String) registerCustomOpsUsingFunction(long,long,String) setCPUArenaAllocator(long,long,boolean) setDeterministicCompute(long,long,boolean) setExecutionMode(long,long,int) setInterOpNumThreads(long,long,int) setIntraOpNumThreads(long,long,int) setLoggerId(long,long,String) setMemoryPatternOptimization(long,long,boolean) setOptimizationLevel(long,long,int) setOptimizationModelFilePath(long,long,String) setSessionLogLevel(long,long,int) setSessionLogVerbosityLevel(long,long,int)
+  ai.onnxruntime.OrtTrainingSession  closeSession(long,long) createTrainingSession(long,long,long,long,long,String,String,String) evalStep(long,long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long) exportModelForInference(long,long,long,String,long,String[]) getEvalInputNames(long,long,long,long) getEvalOutputNames(long,long,long,long) getLearningRate(long,long,long) getTrainInputNames(long,long,long,long) getTrainOutputNames(long,long,long,long) lazyResetGrad(long,long,long) optimizerStep(long,long,long,long) registerLinearLRScheduler(long,long,long,long,long,float) schedulerStep(long,long,long) setLearningRate(long,long,long,float) setSeed(long,long,long) trainStep(long,long,long,long,String[],long[],long,String[],long,OnnxValue[],long[],long)
+  ai.onnxruntime.OrtTrainingSession$OrtCheckpointState  addProperty(long,long,long,String,String) addProperty(long,long,long,String,float) addProperty(long,long,long,String,int) close(long,long) getFloatProperty(long,long,long,long,String) getIntProperty(long,long,long,long,String) getStringProperty(long,long,long,long,String) loadCheckpoint(long,long,String) saveCheckpoint(long,long,long,String,boolean)
+  ai.onnxruntime.providers.OrtCUDAProviderOptions  applyToNative(long,long,String[],String[]) close(long,long) create(long)
+  ai.onnxruntime.providers.OrtTensorRTProviderOptions  applyToNative(long,long,String[],String[]) close(long,long) create(long)
 
 [Остальное из Android и Java]
 
-# Опасные вызовы названы выше, каждый со своим местом. Здесь всё прочее. Метод, которого тут нет, сразу делает проверку красной
+# Опасные вызовы названы выше, каждый со своим местом. Здесь всё прочее. Метод, которого тут нет, даже с тем же именем и другими параметрами, делает проверку красной
 
 Экран установщика, карточка мода в профиле, надписи, уведомление и сведения о самом приложении
-  android.app.Activity  checkSelfPermission extends getApplicationContext getPackageManager getPackageName getResources getSystemService getWindow hasWindowFocus isDestroyed isFinishing new onCreate onPause onResume onSaveInstanceState runOnUiThread setContentView
-  android.app.ActivityManager$MemoryInfo  availMem new totalMem
+  android.app.Activity  checkSelfPermission(String) extends getApplicationContext() getPackageManager() getPackageName() getResources() getSystemService(Class) getWindow() hasWindowFocus() isDestroyed() isFinishing() new() onCreate(Bundle) onPause() onResume() onSaveInstanceState(Bundle) runOnUiThread(Runnable) setContentView(View)
+  android.app.ActivityManager$MemoryInfo  availMem new() totalMem
   android.app.ActivityManager$RunningAppProcessInfo  pid uid
-  android.app.AlertDialog$Builder  new setMessage setPositiveButton show
-  android.app.Dialog  dismiss getWindow new requestWindowFeature setContentView setOnDismissListener show
-  android.app.Notification$BigTextStyle  bigText new
-  android.app.Notification$Builder  build new setAutoCancel setContentIntent setContentText setContentTitle setOngoing setOnlyAlertOnce setProgress setSmallIcon setStyle
-  android.app.NotificationChannel  new
-  android.app.NotificationManager  cancel createNotificationChannel notify
-  android.app.Service  extends getSystemService new startForeground stopSelf
-  android.content.ActivityNotFoundException  new
-  android.content.ContentValues  clear new put
-  android.content.Context  checkSelfPermission getApplicationContext getAssets getPackageManager getPackageName getResources getSystemService
-  android.content.ContextWrapper  getBaseContext
+  android.app.AlertDialog$Builder  new(Context) setMessage(CharSequence) setPositiveButton(CharSequence,DialogInterface$OnClickListener) show()
+  android.app.Dialog  dismiss() getWindow() new(Context) requestWindowFeature(int) setContentView(View) setOnDismissListener(DialogInterface$OnDismissListener) show()
+  android.app.Notification$BigTextStyle  bigText(CharSequence) new()
+  android.app.Notification$Builder  build() new(Context,String) setAutoCancel(boolean) setContentIntent(PendingIntent) setContentText(CharSequence) setContentTitle(CharSequence) setOngoing(boolean) setOnlyAlertOnce(boolean) setProgress(int,int,boolean) setSmallIcon(int) setStyle(Notification$Style)
+  android.app.NotificationChannel  new(String,CharSequence,int)
+  android.app.NotificationManager  cancel(int) createNotificationChannel(NotificationChannel) notify(int,Notification)
+  android.app.Service  extends getSystemService(Class) new() startForeground(int,Notification) startForeground(int,Notification,int) stopSelf()
+  android.content.ActivityNotFoundException  new(String)
+  android.content.ContentValues  clear() new() put(String,Integer) put(String,String)
+  android.content.Context  checkSelfPermission(String) getApplicationContext() getAssets() getPackageManager() getPackageName() getResources() getSystemService(Class) getSystemService(String)
+  android.content.ContextWrapper  getBaseContext()
   android.content.DialogInterface$OnDismissListener  implements
-  android.content.Intent  addCategory addFlags createChooser getComponent getData getIntExtra getPackage getParcelableExtra getStringExtra hasExtra makeRestartActivityTask putExtra
-  android.content.SharedPreferences  edit getBoolean getInt getLong getString
-  android.content.SharedPreferences$Editor  apply commit putBoolean putInt putLong putString remove
+  android.content.Intent  addCategory(String) addFlags(int) createChooser(Intent,CharSequence) getComponent() getData() getIntExtra(String,int) getPackage() getParcelableExtra(String) getStringExtra(String) hasExtra(String) makeRestartActivityTask(ComponentName) putExtra(String,Parcelable) putExtra(String,String) putExtra(String,boolean)
+  android.content.SharedPreferences  edit() getBoolean(String,boolean) getInt(String,int) getLong(String,long) getString(String,String)
+  android.content.SharedPreferences$Editor  apply() commit() putBoolean(String,boolean) putInt(String,int) putLong(String,long) putString(String,String) remove(String)
   android.content.pm.ApplicationInfo  flags nativeLibraryDir sourceDir splitSourceDirs
   android.content.pm.PackageInfo  lastUpdateTime signingInfo versionName
-  android.content.pm.Signature  toByteArray
-  android.content.pm.SigningInfo  getApkContentsSigners
-  android.content.res.AssetFileDescriptor  close getFileDescriptor getLength getStartOffset
-  android.content.res.AssetManager  open openFd
-  android.content.res.ColorStateList  valueOf
-  android.content.res.Resources  getDisplayMetrics getSystem
-  android.graphics.Bitmap  compress copyPixelsToBuffer recycle
+  android.content.pm.Signature  toByteArray()
+  android.content.pm.SigningInfo  getApkContentsSigners()
+  android.content.res.AssetFileDescriptor  close() getFileDescriptor() getLength() getStartOffset()
+  android.content.res.AssetManager  open(String) open(String,int) openFd(String)
+  android.content.res.ColorStateList  valueOf(int)
+  android.content.res.Resources  getDisplayMetrics() getSystem()
+  android.graphics.Bitmap  compress(Bitmap$CompressFormat,int,OutputStream) copyPixelsToBuffer(Buffer) recycle()
   android.graphics.Bitmap$CompressFormat  JPEG
-  android.graphics.BitmapFactory  decodeByteArray
-  android.graphics.Rect  height left new top width
-  android.graphics.Typeface  DEFAULT_BOLD create
-  android.graphics.YuvImage  compressToJpeg new
-  android.graphics.drawable.ColorDrawable  new
-  android.graphics.drawable.Drawable  getConstantState
-  android.graphics.drawable.Drawable$ConstantState  newDrawable
-  android.graphics.drawable.GradientDrawable  new setColor setCornerRadii setCornerRadius setStroke
+  android.graphics.BitmapFactory  decodeByteArray(byte[],int,int)
+  android.graphics.Rect  height() left new() new(int,int,int,int) top width()
+  android.graphics.Typeface  DEFAULT_BOLD create(String,int)
+  android.graphics.YuvImage  compressToJpeg(Rect,int,OutputStream) new(byte[],int,int,int,int[])
+  android.graphics.drawable.ColorDrawable  new(int)
+  android.graphics.drawable.Drawable  getConstantState()
+  android.graphics.drawable.Drawable$ConstantState  newDrawable()
+  android.graphics.drawable.GradientDrawable  new() new(GradientDrawable$Orientation,int[]) setColor(int) setCornerRadii(float[]) setCornerRadius(float) setStroke(int,int)
   android.graphics.drawable.GradientDrawable$Orientation  TL_BR
-  android.graphics.drawable.StateListDrawable  addState new setExitFadeDuration
-  android.text.SpannableString  length new setSpan
-  android.text.TextPaint  measureText
+  android.graphics.drawable.StateListDrawable  addState(int[],Drawable) new() setExitFadeDuration(int)
+  android.text.SpannableString  length() new(CharSequence) setSpan(Object,int,int,int)
+  android.text.TextPaint  measureText(String)
   android.text.TextUtils$TruncateAt  END
-  android.text.style.RelativeSizeSpan  new
-  android.view.View  animate findViewById getBackground getContext getGlobalVisibleRect getLayoutParams getParent getTag getVisibility hasWindowFocus isShown new setAlpha setBackground setBackgroundColor setLayoutParams
+  android.text.style.RelativeSizeSpan  new(float)
+  android.view.View  animate() findViewById(int) getBackground() getContext() getGlobalVisibleRect(Rect) getLayoutParams() getParent() getTag() getTag(int) getVisibility() hasWindowFocus() isShown() new(Context) setAlpha(float) setBackground(Drawable) setBackgroundColor(int) setLayoutParams(ViewGroup$LayoutParams)
   android.view.View$OnAttachStateChangeListener  implements
   android.view.View$OnClickListener  implements
   android.view.View$OnLayoutChangeListener  implements
-  android.view.ViewGroup  addView getChildAt getChildCount removeView
+  android.view.ViewGroup  addView(View,ViewGroup$LayoutParams) getChildAt(int) getChildCount() removeView(View)
   android.view.ViewGroup$LayoutParams  width
-  android.view.ViewPropertyAnimator  alpha setDuration
-  android.view.Window  addFlags clearFlags getDecorView setBackgroundDrawable setDimAmount setGravity setLayout setWindowAnimations
-  android.widget.Button  new setAllCaps setBackground setMinHeight setOnClickListener setText setTextColor setTextSize setVisibility
-  android.widget.FrameLayout  addView new setOnClickListener
-  android.widget.FrameLayout$LayoutParams  new topMargin
-  android.widget.LinearLayout  addOnAttachStateChangeListener addOnLayoutChangeListener addView getChildAt getChildCount getContext indexOfChild new post removeAllViews removeView setBackground setClipToOutline setGravity setMinimumHeight setOnClickListener setOrientation setPadding setTag
-  android.widget.LinearLayout$LayoutParams  leftMargin new rightMargin setMargins topMargin
-  android.widget.ProgressBar  new setIndeterminate setIndeterminateTintList setProgress setVisibility
-  android.widget.ScrollView  addView new setBackgroundColor setFillViewport setFitsSystemWindows
-  android.widget.TextView  getCurrentTextColor getGravity getLetterSpacing getMeasuredWidth getPaddingBottom getPaddingLeft getPaddingRight getPaddingTop getPaint getRootView getTextSize getWidth measure new setBackground setClickable setEllipsize setGravity setLetterSpacing setLineSpacing setMaxLines setMaxWidth setMinHeight setMinWidth setOnClickListener setPadding setSingleLine setText setTextColor setTextSize setTypeface
-  android.widget.Toast  makeText show
+  android.view.ViewPropertyAnimator  alpha(float) setDuration(long)
+  android.view.Window  addFlags(int) clearFlags(int) getDecorView() setBackgroundDrawable(Drawable) setDimAmount(float) setGravity(int) setLayout(int,int) setWindowAnimations(int)
+  android.widget.Button  new(Context) setAllCaps(boolean) setBackground(Drawable) setMinHeight(int) setOnClickListener(View$OnClickListener) setText(CharSequence) setTextColor(int) setTextSize(float) setVisibility(int)
+  android.widget.FrameLayout  addView(View,ViewGroup$LayoutParams) new(Context) setOnClickListener(View$OnClickListener)
+  android.widget.FrameLayout$LayoutParams  new(int,int,int) topMargin
+  android.widget.LinearLayout  addOnAttachStateChangeListener(View$OnAttachStateChangeListener) addOnLayoutChangeListener(View$OnLayoutChangeListener) addView(View) addView(View,ViewGroup$LayoutParams) addView(View,int,ViewGroup$LayoutParams) getChildAt(int) getChildCount() getContext() indexOfChild(View) new(Context) post(Runnable) removeAllViews() removeView(View) setBackground(Drawable) setClipToOutline(boolean) setGravity(int) setMinimumHeight(int) setOnClickListener(View$OnClickListener) setOrientation(int) setPadding(int,int,int,int) setTag(Object) setTag(int,Object)
+  android.widget.LinearLayout$LayoutParams  leftMargin new(ViewGroup$LayoutParams) new(ViewGroup$MarginLayoutParams) new(int,int) new(int,int,float) rightMargin setMargins(int,int,int,int) topMargin
+  android.widget.ProgressBar  new(Context) new(Context,AttributeSet,int) setIndeterminate(boolean) setIndeterminateTintList(ColorStateList) setProgress(int) setVisibility(int)
+  android.widget.ScrollView  addView(View) new(Context) setBackgroundColor(int) setFillViewport(boolean) setFitsSystemWindows(boolean)
+  android.widget.TextView  getCurrentTextColor() getGravity() getLetterSpacing() getMeasuredWidth() getPaddingBottom() getPaddingLeft() getPaddingRight() getPaddingTop() getPaint() getRootView() getTextSize() getWidth() measure(int,int) new(Context) setBackground(Drawable) setClickable(boolean) setEllipsize(TextUtils$TruncateAt) setGravity(int) setLetterSpacing(float) setLineSpacing(float,float) setMaxLines(int) setMaxWidth(int) setMinHeight(int) setMinWidth(int) setOnClickListener(View$OnClickListener) setPadding(int,int,int,int) setSingleLine() setText(CharSequence) setTextColor(int) setTextSize(float) setTextSize(int,float) setTypeface(Typeface)
+  android.widget.Toast  makeText(Context,CharSequence,int) show()
 
 Чтение видео и звука: мод ищет в них рекламу, а скачанный ролик сохраняет
-  android.media.Image  close getCropRect getPlanes
-  android.media.Image$Plane  getBuffer getPixelStride getRowStride
-  android.media.MediaCodec  configure createByCodecName dequeueInputBuffer dequeueOutputBuffer flush getInputBuffer getOutputImage queueInputBuffer release releaseOutputBuffer start
-  android.media.MediaCodec$BufferInfo  flags new presentationTimeUs size
-  android.media.MediaCodecInfo  getCapabilitiesForType getName getSupportedTypes isEncoder
-  android.media.MediaCodecInfo$CodecCapabilities  isFormatSupported
-  android.media.MediaCodecList  getCodecInfos new
-  android.media.MediaDataSource  extends new
-  android.media.MediaExtractor  advance getSampleTime getTrackCount getTrackFormat new readSampleData release seekTo selectTrack
-  android.media.MediaFormat  containsKey createVideoFormat getFloat getInteger getLong getString getValueTypeForKey removeKey setInteger
-  android.media.MediaScannerConnection  scanFile
+  android.media.Image  close() getCropRect() getPlanes()
+  android.media.Image$Plane  getBuffer() getPixelStride() getRowStride()
+  android.media.MediaCodec  configure(MediaFormat,Surface,MediaCrypto,int) createByCodecName(String) dequeueInputBuffer(long) dequeueOutputBuffer(MediaCodec$BufferInfo,long) flush() getInputBuffer(int) getOutputImage(int) queueInputBuffer(int,int,int,long,int) release() releaseOutputBuffer(int,boolean) start()
+  android.media.MediaCodec$BufferInfo  flags new() presentationTimeUs size
+  android.media.MediaCodecInfo  getCapabilitiesForType(String) getName() getSupportedTypes() isEncoder()
+  android.media.MediaCodecInfo$CodecCapabilities  isFormatSupported(MediaFormat)
+  android.media.MediaCodecList  getCodecInfos() new(int)
+  android.media.MediaDataSource  extends new()
+  android.media.MediaExtractor  advance() getSampleTime() getTrackCount() getTrackFormat(int) new() readSampleData(ByteBuffer,int) release() seekTo(long,int) selectTrack(int)
+  android.media.MediaFormat  containsKey(String) createVideoFormat(String,int,int) getFloat(String) getInteger(String) getLong(String) getString(String) getValueTypeForKey(String) removeKey(String) setInteger(String,int)
+  android.media.MediaScannerConnection  scanFile(Context,String[],String[],MediaScannerConnection$OnScanCompletedListener)
   android.media.MediaScannerConnection$OnScanCompletedListener  implements
 
 Время, очередь дел, свободное место, размеры экрана и журнал Android
-  android.icu.util.TimeZone  getRegion
+  android.icu.util.TimeZone  getRegion(String)
   android.os.Build$VERSION  RELEASE SDK_INT
-  android.os.Bundle  getBoolean putBoolean
-  android.os.Handler  new post postDelayed removeCallbacks removeCallbacksAndMessages
-  android.os.HandlerThread  getLooper new start
-  android.os.Looper  getMainLooper myLooper
-  android.os.PowerManager  getCurrentThermalStatus isPowerSaveMode newWakeLock
-  android.os.PowerManager$WakeLock  acquire isHeld release setReferenceCounted
-  android.os.Process  killProcess myPid myUid setThreadPriority
-  android.os.SystemClock  elapsedRealtime sleep uptimeMillis
-  android.os.storage.StorageManager  UUID_DEFAULT allocateBytes getAllocatableBytes
+  android.os.Bundle  getBoolean(String) putBoolean(String,boolean)
+  android.os.Handler  new(Looper) post(Runnable) postDelayed(Runnable,long) removeCallbacks(Runnable) removeCallbacksAndMessages(Object)
+  android.os.HandlerThread  getLooper() new(String) start()
+  android.os.Looper  getMainLooper() myLooper()
+  android.os.PowerManager  getCurrentThermalStatus() isPowerSaveMode() newWakeLock(int,String)
+  android.os.PowerManager$WakeLock  acquire(long) isHeld() release() setReferenceCounted(boolean)
+  android.os.Process  killProcess(int) myPid() myUid() setThreadPriority(int)
+  android.os.SystemClock  elapsedRealtime() sleep(long) uptimeMillis()
+  android.os.storage.StorageManager  UUID_DEFAULT allocateBytes(UUID,long) getAllocatableBytes(UUID)
   android.system.StructStat  st_blocks
   android.util.DisplayMetrics  density widthPixels
-  android.util.Log  e i w
-  android.util.TypedValue  applyDimension
+  android.util.Log  e(String,String,Throwable) i(String,String) w(String,String) w(String,String,Throwable)
+  android.util.TypedValue  applyDimension(int,float,DisplayMetrics)
 
 Разбор адреса и вид сети: платная она или нет и включён ли VPN
-  android.net.NetworkCapabilities  hasCapability hasTransport
-  android.net.Uri  parse
-  android.net.Uri$Builder  appendPath authority build new scheme
+  android.net.NetworkCapabilities  hasCapability(int) hasTransport(int)
+  android.net.Uri  parse(String)
+  android.net.Uri$Builder  appendPath(String) authority(String) build() new() scheme(String)
 
 Файлы. Какие именно, видно по местам, где они открываются: все они названы выше
-  java.io.BufferedInputStream  new
-  java.io.BufferedOutputStream  new
-  java.io.BufferedReader  close new readLine
-  java.io.ByteArrayInputStream  new
-  java.io.ByteArrayOutputStream  new reset size toByteArray write
+  java.io.BufferedInputStream  new(InputStream,int)
+  java.io.BufferedOutputStream  new(OutputStream,int)
+  java.io.BufferedReader  close() new(Reader) readLine()
+  java.io.ByteArrayInputStream  new(byte[]) new(byte[],int,int)
+  java.io.ByteArrayOutputStream  new() new(int) reset() size() toByteArray() write(byte[],int,int)
   java.io.Closeable  implements
-  java.io.DataInputStream  new readFully readInt
-  java.io.EOFException  new
-  java.io.File  createTempFile delete deleteOnExit exists getAbsolutePath getName getPath isDirectory length mkdirs new
-  java.io.FileDescriptor  sync
-  java.io.FileInputStream  close getChannel
-  java.io.FileNotFoundException  new
-  java.io.FileOutputStream  close write
+  java.io.DataInputStream  new(InputStream) readFully(byte[],int,int) readInt()
+  java.io.EOFException  new() new(String)
+  java.io.File  createTempFile(String,String,File) delete() deleteOnExit() exists() getAbsolutePath() getName() getPath() isDirectory() length() mkdirs() new(File,String) new(String)
+  java.io.FileDescriptor  sync()
+  java.io.FileInputStream  close() getChannel()
+  java.io.FileNotFoundException  new(String)
+  java.io.FileOutputStream  close() write(byte[],int,int)
   java.io.FilenameFilter  implements
-  java.io.IOException  extends getMessage new
-  java.io.InputStream  close read
-  java.io.InputStreamReader  new
-  java.io.OutputStream  close extends flush new write
-  java.io.PrintStream  println
-  java.io.RandomAccessFile  close getChannel getFD seek setLength write
+  java.io.IOException  extends getMessage() new() new(String) new(String,Throwable) new(Throwable)
+  java.io.InputStream  close() read(byte[]) read(byte[],int,int)
+  java.io.InputStreamReader  new(InputStream,Charset)
+  java.io.OutputStream  close() extends flush() new() write(byte[]) write(byte[],int,int)
+  java.io.PrintStream  println(String)
+  java.io.RandomAccessFile  close() getChannel() getFD() seek(long) setLength(long) write(byte[],int,int)
 
 Числа, строки, списки, время и потоки
   java.lang.AutoCloseable  implements
-  java.lang.Boolean  TRUE TYPE booleanValue equals toString valueOf
-  java.lang.Byte  TYPE byteValue valueOf
-  java.lang.CharSequence  toString
-  java.lang.Character  charCount forDigit getType isDigit isLetter
-  java.lang.Class  getComponentType getName getResourceAsStream getSimpleName isArray isPrimitive
+  java.lang.Boolean  TRUE TYPE booleanValue() equals(Object) toString() valueOf(boolean)
+  java.lang.Byte  TYPE byteValue() valueOf(byte)
+  java.lang.CharSequence  toString()
+  java.lang.Character  charCount(int) forDigit(int,int) getType(int) isDigit(char) isLetter(char) isLetter(int)
+  java.lang.Class  getComponentType() getName() getResourceAsStream(String) getSimpleName() isArray() isPrimitive()
   java.lang.Comparable  implements
-  java.lang.Double  TYPE compare doubleValue isNaN parseDouble valueOf
-  java.lang.Enum  extends new ordinal toString valueOf
-  java.lang.Exception  extends getCause getMessage new
-  java.lang.Float  TYPE floatToIntBits floatValue intBitsToFloat parseFloat valueOf
-  java.lang.IllegalArgumentException  new
-  java.lang.IllegalStateException  new
-  java.lang.Integer  TYPE compare intValue parseInt sum valueOf
-  java.lang.InterruptedException  new
-  java.lang.Iterable  implements iterator
-  java.lang.Long  TYPE bitCount compare longValue parseLong toString valueOf
-  java.lang.Math  abs ceil floor max min round sqrt
-  java.lang.Object  equals getClass new notifyAll toString wait
-  java.lang.Runnable  implements run
-  java.lang.Runtime  addShutdownHook freeMemory getRuntime maxMemory totalMemory
-  java.lang.RuntimeException  new
-  java.lang.Short  TYPE shortValue valueOf
-  java.lang.String  charAt codePointAt concat contains contentEquals endsWith equals equalsIgnoreCase format getBytes hashCode indexOf isEmpty join lastIndexOf length matches new replace replaceAll split startsWith substring toCharArray toLowerCase toUpperCase trim valueOf
-  java.lang.StringBuilder  append appendCodePoint charAt length new setLength substring toString
-  java.lang.System  arraycopy currentTimeMillis err getProperty identityHashCode mapLibraryName nanoTime
-  java.lang.Thread  currentThread interrupt interrupted new sleep start
-  java.lang.Throwable  addSuppressed getCause getMessage getStackTrace
-  java.lang.ref.WeakReference  get new
-  java.lang.reflect.Array  get getLength newInstance
-  java.lang.reflect.Method  getDeclaringClass getName getParameterTypes getReturnType
-  java.nio.Buffer  capacity isDirect position remaining rewind
-  java.nio.ByteBuffer  allocate allocateDirect asDoubleBuffer asFloatBuffer asIntBuffer asLongBuffer asShortBuffer capacity clear duplicate get hasRemaining isDirect order position put remaining rewind wrap
-  java.nio.ByteOrder  LITTLE_ENDIAN nativeOrder
-  java.nio.DoubleBuffer  allocate capacity duplicate get put rewind
-  java.nio.FloatBuffer  allocate array arrayOffset capacity clear duplicate flip get hasArray position put remaining rewind
-  java.nio.IntBuffer  allocate capacity duplicate get put remaining rewind
-  java.nio.LongBuffer  allocate capacity duplicate get position put remaining rewind
-  java.nio.ShortBuffer  allocate capacity duplicate get position put remaining rewind
-  java.nio.channels.FileChannel  map read write
+  java.lang.Double  TYPE compare(double,double) doubleValue() isNaN(double) parseDouble(String) valueOf(double)
+  java.lang.Enum  extends new(String,int) ordinal() toString() valueOf(Class,String)
+  java.lang.Exception  extends getCause() getMessage() new(String) new(String,Throwable,boolean,boolean)
+  java.lang.Float  TYPE floatToIntBits(float) floatValue() intBitsToFloat(int) parseFloat(String) valueOf(float)
+  java.lang.IllegalArgumentException  new(String)
+  java.lang.IllegalStateException  new(String) new(String,Throwable) new(Throwable)
+  java.lang.Integer  TYPE compare(int,int) intValue() parseInt(String) parseInt(String,int) sum(int,int) valueOf(int)
+  java.lang.InterruptedException  new()
+  java.lang.Iterable  implements iterator()
+  java.lang.Long  TYPE bitCount(long) compare(long,long) longValue() parseLong(String) toString(long) valueOf(long)
+  java.lang.Math  abs(double) abs(float) abs(int) abs(long) ceil(double) floor(double) max(double,double) max(float,float) max(int,int) max(long,long) min(double,double) min(float,float) min(int,int) min(long,long) round(double) round(float) sqrt(double)
+  java.lang.Object  equals(Object) getClass() new() notifyAll() toString() wait() wait(long)
+  java.lang.Runnable  implements run()
+  java.lang.Runtime  addShutdownHook(Thread) freeMemory() getRuntime() maxMemory() totalMemory()
+  java.lang.RuntimeException  new(String) new(String,Throwable)
+  java.lang.Short  TYPE shortValue() valueOf(short)
+  java.lang.String  charAt(int) codePointAt(int) concat(String) contains(CharSequence) contentEquals(CharSequence) endsWith(String) equals(Object) equalsIgnoreCase(String) format(Locale,String,Object[]) getBytes(Charset) hashCode() indexOf(int) isEmpty() join(CharSequence,CharSequence[]) lastIndexOf(int) length() matches(String) new(byte[],Charset) new(byte[],int,int,Charset) new(char[]) replace(CharSequence,CharSequence) replace(char,char) replaceAll(String,String) split(String) split(String,int) startsWith(String) startsWith(String,int) substring(int) substring(int,int) toCharArray() toLowerCase() toLowerCase(Locale) toUpperCase(Locale) trim() valueOf(Object)
+  java.lang.StringBuilder  append(Object) append(String) append(boolean) append(char) append(double) append(float) append(int) append(long) appendCodePoint(int) charAt(int) length() new() new(String) new(int) setLength(int) substring(int,int) toString()
+  java.lang.System  arraycopy(Object,int,Object,int,int) currentTimeMillis() err getProperty(String) getProperty(String,String) identityHashCode(Object) mapLibraryName(String) nanoTime()
+  java.lang.Thread  currentThread() interrupt() interrupted() new(Runnable) new(Runnable,String) sleep(long) start()
+  java.lang.Throwable  addSuppressed(Throwable) getCause() getMessage() getStackTrace()
+  java.lang.ref.WeakReference  get() new(Object)
+  java.lang.reflect.Array  get(Object,int) getLength(Object) newInstance(Class,int[])
+  java.lang.reflect.Method  getDeclaringClass() getName() getParameterTypes() getReturnType()
+  java.nio.Buffer  capacity() isDirect() position() position(int) remaining() rewind()
+  java.nio.ByteBuffer  allocate(int) allocateDirect(int) asDoubleBuffer() asFloatBuffer() asIntBuffer() asLongBuffer() asShortBuffer() capacity() clear() duplicate() get() get(byte[]) get(byte[],int,int) get(int) hasRemaining() isDirect() order(ByteOrder) position() position(int) put(ByteBuffer) put(byte) put(byte[]) put(int,byte) remaining() rewind() wrap(byte[]) wrap(byte[],int,int)
+  java.nio.ByteOrder  LITTLE_ENDIAN nativeOrder()
+  java.nio.DoubleBuffer  allocate(int) capacity() duplicate() get(double[]) put(DoubleBuffer) put(double[]) put(int,double) rewind()
+  java.nio.FloatBuffer  allocate(int) array() arrayOffset() capacity() clear() duplicate() flip() get(float[]) get(int) hasArray() position() put(FloatBuffer) put(float[]) put(float[],int,int) put(int,float) remaining() rewind()
+  java.nio.IntBuffer  allocate(int) capacity() duplicate() get(int[]) put(IntBuffer) put(int,int) put(int[]) remaining() rewind()
+  java.nio.LongBuffer  allocate(int) capacity() duplicate() get(long[]) get(long[],int,int) position(int) put(LongBuffer) put(int,long) put(long[]) remaining() rewind()
+  java.nio.ShortBuffer  allocate(int) capacity() duplicate() get(int) get(short[]) position() put(ShortBuffer) put(int,short) put(short[]) remaining() rewind()
+  java.nio.channels.FileChannel  map(FileChannel$MapMode,long,long) read(ByteBuffer,long) write(ByteBuffer,long)
   java.nio.channels.FileChannel$MapMode  READ_ONLY
   java.nio.charset.StandardCharsets  ISO_8859_1 US_ASCII UTF_8
-  java.nio.file.Path  resolve toFile toString
-  java.nio.file.Paths  get
-  java.text.SimpleDateFormat  format new
-  java.util.ArrayDeque  addFirst iterator new removeLast size
-  java.util.ArrayList  add addAll get isEmpty iterator new size toArray
-  java.util.Arrays  asList copyOf equals fill stream toString
-  java.util.Collection  iterator
-  java.util.Collections  EMPTY_LIST EMPTY_MAP EMPTY_SET singletonList singletonMap sort unmodifiableList unmodifiableMap unmodifiableSet
+  java.nio.file.Path  resolve(String) toFile() toString()
+  java.nio.file.Paths  get(String,String[])
+  java.text.SimpleDateFormat  format(Date) new(String,Locale)
+  java.util.ArrayDeque  addFirst(Object) iterator() new() removeLast() size()
+  java.util.ArrayList  add(Object) addAll(Collection) get(int) isEmpty() iterator() new() new(Collection) new(int) size() toArray(Object[])
+  java.util.Arrays  asList(Object[]) copyOf(Object[],int) copyOf(byte[],int) copyOf(int[],int) copyOf(long[],int) equals(byte[],byte[]) fill(Object[],Object) fill(boolean[],boolean) fill(double[],double) fill(int[],int) fill(long[],int,int,long) stream(Object[]) stream(double[]) stream(long[]) toString(double[]) toString(int[]) toString(long[])
+  java.util.Collection  iterator()
+  java.util.Collections  EMPTY_LIST EMPTY_MAP EMPTY_SET singletonList(Object) singletonMap(Object,Object) sort(List) unmodifiableList(List) unmodifiableMap(Map) unmodifiableSet(Set)
   java.util.Comparator  implements
-  java.util.Date  new
-  java.util.EnumSet  add clone iterator noneOf
-  java.util.HashMap  new put
-  java.util.HashSet  new
-  java.util.IdentityHashMap  new
-  java.util.Iterator  hasNext next remove
-  java.util.LinkedHashMap  extends get new put size
-  java.util.LinkedHashSet  new
-  java.util.List  add addAll clear contains equals get indexOf isEmpty iterator remove removeIf size sort subList toArray
-  java.util.Locale  ENGLISH ROOT new
-  java.util.Map  clear computeIfAbsent containsKey entrySet equals get getOrDefault isEmpty keySet merge put putAll remove size values
-  java.util.Map$Entry  getKey getValue
-  java.util.Objects  hash requireNonNull
-  java.util.Optional  empty get isPresent of ofNullable
-  java.util.Set  add addAll clear contains isEmpty iterator remove removeIf size stream
-  java.util.TimeZone  getDefault getID
-  java.util.TreeSet  new
-  java.util.concurrent.CountDownLatch  await countDown new
-  java.util.concurrent.LinkedBlockingQueue  new
-  java.util.concurrent.PriorityBlockingQueue  add iterator new poll remove take
+  java.util.Date  new() new(long)
+  java.util.EnumSet  add(Object) clone() iterator() noneOf(Class)
+  java.util.HashMap  new() new(Map) new(int) put(Object,Object)
+  java.util.HashSet  new() new(Collection)
+  java.util.IdentityHashMap  new()
+  java.util.Iterator  hasNext() next() remove()
+  java.util.LinkedHashMap  extends get(Object) new() new(int) new(int,float,boolean) put(Object,Object) size()
+  java.util.LinkedHashSet  new() new(Collection)
+  java.util.List  add(Object) add(int,Object) addAll(Collection) clear() contains(Object) equals(Object) get(int) indexOf(Object) isEmpty() iterator() remove(Object) remove(int) removeIf(Predicate) size() sort(Comparator) subList(int,int) toArray(Object[])
+  java.util.Locale  ENGLISH ROOT new(String)
+  java.util.Map  clear() computeIfAbsent(Object,Function) containsKey(Object) entrySet() equals(Object) get(Object) getOrDefault(Object,Object) isEmpty() keySet() merge(Object,Object,BiFunction) put(Object,Object) putAll(Map) remove(Object) remove(Object,Object) size() values()
+  java.util.Map$Entry  getKey() getValue()
+  java.util.Objects  hash(Object[]) requireNonNull(Object) requireNonNull(Object,String)
+  java.util.Optional  empty() get() isPresent() of(Object) ofNullable(Object)
+  java.util.Set  add(Object) addAll(Collection) clear() contains(Object) isEmpty() iterator() remove(Object) removeIf(Predicate) size() stream()
+  java.util.TimeZone  getDefault() getID()
+  java.util.TreeSet  new(Collection)
+  java.util.concurrent.CountDownLatch  await(long,TimeUnit) countDown() new(int)
+  java.util.concurrent.LinkedBlockingQueue  new()
+  java.util.concurrent.PriorityBlockingQueue  add(Object) iterator() new() poll() remove(Object) take()
   java.util.concurrent.ThreadFactory  implements
-  java.util.concurrent.ThreadPoolExecutor  allowCoreThreadTimeOut execute new
+  java.util.concurrent.ThreadPoolExecutor  allowCoreThreadTimeOut(boolean) execute(Runnable) new(int,int,long,TimeUnit,BlockingQueue,ThreadFactory)
   java.util.concurrent.TimeUnit  SECONDS
   java.util.function.BiFunction  implements
-  java.util.function.BooleanSupplier  getAsBoolean implements
+  java.util.function.BooleanSupplier  getAsBoolean() implements
   java.util.function.Function  implements
-  java.util.function.IntConsumer  accept implements
-  java.util.function.LongConsumer  accept implements
+  java.util.function.IntConsumer  accept(int) implements
+  java.util.function.LongConsumer  accept(long) implements
   java.util.function.Predicate  implements
-  java.util.function.Supplier  get implements
+  java.util.function.Supplier  get() implements
   java.util.logging.Level  FINE WARNING
-  java.util.logging.Logger  getLogger log warning
-  java.util.regex.Matcher  find group matches
-  java.util.regex.Pattern  compile matcher
-  java.util.stream.Collectors  joining
-  java.util.stream.DoubleStream  boxed
-  java.util.stream.LongStream  boxed
-  java.util.stream.Stream  collect map toArray
-  java.util.zip.CRC32  getValue new update
-  java.util.zip.Inflater  end inflate new setInput
-  java.util.zip.InflaterInputStream  new
-  java.util.zip.ZipEntry  new
-  java.util.zip.ZipOutputStream  close closeEntry new putNextEntry setLevel write
-  org.json.JSONArray  getString length new
+  java.util.logging.Logger  getLogger(String) log(Level,String) log(Level,String,Throwable) warning(String)
+  java.util.regex.Matcher  find() group(int) matches()
+  java.util.regex.Pattern  compile(String) matcher(CharSequence)
+  java.util.stream.Collectors  joining(CharSequence) joining(CharSequence,CharSequence,CharSequence)
+  java.util.stream.DoubleStream  boxed()
+  java.util.stream.LongStream  boxed()
+  java.util.stream.Stream  collect(Collector) map(Function) toArray()
+  java.util.zip.CRC32  getValue() new() update(byte[],int,int)
+  java.util.zip.Inflater  end() inflate(byte[],int,int) new(boolean) setInput(byte[])
+  java.util.zip.InflaterInputStream  new(InputStream,Inflater)
+  java.util.zip.ZipEntry  new(String)
+  java.util.zip.ZipOutputStream  close() closeEntry() new(OutputStream) putNextEntry(ZipEntry) setLevel(int) write(byte[])
+  org.json.JSONArray  getString(int) length() new(String)
 
 Подпись мода и отпечатки файлов
-  java.security.GeneralSecurityException  new
-  java.security.KeyPairGenerator  generateKeyPair getInstance initialize
-  java.security.MessageDigest  digest getInstance update
-  java.security.PrivateKey  getAlgorithm
-  java.security.PublicKey  getEncoded
-  java.security.Signature  getInstance initSign sign update
-  java.security.UnrecoverableKeyException  new
-  java.security.cert.X509Certificate  getEncoded getPublicKey
-  javax.security.auth.x500.X500Principal  new
+  java.security.GeneralSecurityException  new(String) new(String,Throwable)
+  java.security.KeyPairGenerator  generateKeyPair() getInstance(String,String) initialize(AlgorithmParameterSpec)
+  java.security.MessageDigest  digest() digest(byte[]) getInstance(String) update(byte) update(byte[]) update(byte[],int,int)
+  java.security.PrivateKey  getAlgorithm()
+  java.security.PublicKey  getEncoded()
+  java.security.Signature  getInstance(String) initSign(PrivateKey) sign() update(byte[])
+  java.security.UnrecoverableKeyException  new(String)
+  java.security.cert.X509Certificate  getEncoded() getPublicKey()
+  javax.security.auth.x500.X500Principal  new(String)

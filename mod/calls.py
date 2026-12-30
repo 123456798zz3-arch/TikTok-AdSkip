@@ -179,25 +179,27 @@ class Code:
         return out
 
     def uses(self):
-        """Все обращения: сколько раз встретилось (место, чьё, что).
+        """Все обращения: сколько раз встретилось (место, чьё, что, имя).
 
         Место: класс и метод, в котором стоит обращение. Чьё: out значит чужой код, то есть Android, Java или TikTok, own значит вызов
-        своего же метода, has значит, что такой метод у самого места есть.
+        своего же метода, has значит, что такой метод у самого места есть. Имя: класс и метод с видами параметров, без известных значений.
         """
         out, called = Counter(), set()
         for kind in self.classes:
             parent, faces = self.parents[kind]
             for word, names in ('extends', [parent] if parent else []), ('implements', faces):
                 for name in names:
-                    if name not in self.parents and name != 'Ljava/lang/Object;': out[human(kind), 'out', f'{word} {human(name)}'] += 1
+                    if name not in self.parents and name != 'Ljava/lang/Object;': out[human(kind), 'out', f'{word} {human(name)}', f'{human(name)}.{word}'] += 1
             for real, (proto, name) in self.hidden(kind):
-                out[f'{human(kind)}.{self.strings[name]}', 'out', f'{human(real)}.{self.strings[name]}({self.words(proto)})'] += 1
+                full = f'{human(real)}.{self.strings[name]}({self.words(proto)})'
+                out[f'{human(kind)}.{self.strings[name]}', 'out', full, full] += 1
         for i, flags, code in self.bodies:
             kind, proto, name = self.methods[i]
             kind, name = human(self.types[kind]), self.strings[name]
             place = f'{kind}.{name}'
-            out[kind, 'has', f'{name}({self.words(proto)})'] += 1
-            if flags & 0x100: out[place, 'out', f'native {place}'] += 1
+            full = f'{name}({self.words(proto)})'
+            out[kind, 'has', full, full] += 1
+            if flags & 0x100: out[place, 'out', f'native {place}', f'{kind}.{full}'] += 1
             if not code: continue
             joins, known = self.joins(code), {}
             for at, op, w in self.steps(code):
@@ -208,7 +210,8 @@ class Code:
                 elif 0x52 <= op <= 0x6d:
                     kind, *member = self.fields[w[1]]
                     kind = self.owner(self.types[kind], 'field', tuple(member))
-                    if kind: out[place, 'out', f'{human(kind)}.{self.strings[member[1]]}' + (' =' if 0x59 <= op <= 0x5f or op >= 0x67 else '')] += 1
+                    full = f'{human(kind)}.{self.strings[member[1]]}' if kind else ''
+                    if kind: out[place, 'out', full + (' =' if 0x59 <= op <= 0x5f or op >= 0x67 else ''), full] += 1
                 self.keep(op, w, known)
         lost = [m for i, m in enumerate(self.methods) if i not in called and self.types[m[0]] not in self.parents]
         if lost: raise ValueError('не нашлось, кто вызывает ' + ', '.join(f'{human(self.types[k])}.{self.strings[n]}' for k, _, n in lost))
@@ -223,7 +226,7 @@ class Code:
         return ', '.join(out)
 
     def call(self, op, w, known):
-        """Вызов: чей метод, как называется и что ему передают, если это записано прямо в коде."""
+        """Вызов: чей метод, как называется и что ему передают, если это записано прямо в коде. Последним то же имя без известных значений."""
         regs = [w[2] & 15, w[2] >> 4 & 15, w[2] >> 8 & 15, w[2] >> 12, w[0] >> 8 & 15][:w[0] >> 12] if op < 0x73 else range(w[2], w[2] + (w[0] >> 8))
         kind, *member = self.methods[w[1]]
         real = self.owner(self.types[kind], 'method', tuple(member))
@@ -231,7 +234,8 @@ class Code:
         regs = regs if op in (0x71, 0x77) else regs[1:]
         words = self.words(member[0], lambda i, kind: known.get(regs[i]) if kind in TOLD else None)
         kind, name = human(real or self.types[kind]), self.strings[member[1]]
-        return 'out' if real else 'own', (f'new {kind}' if name == '<init>' else f'{kind}.{name}') + f'({words})'
+        plain = f'{kind}.{"new" if name == "<init>" else name}({self.words(member[0])})'
+        return 'out' if real else 'own', (f'new {kind}' if name == '<init>' else f'{kind}.{name}') + f'({words})', plain
 
     def keep(self, op, w, known):
         """Следит, в каком регистре лежит известная строка или класс."""

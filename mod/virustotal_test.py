@@ -4,7 +4,7 @@
 
 Так видно, что сценарий делает, когда сервер занят, ключ не подходит, антивирус сработал или ответа нет совсем. Наружу ничего не уходит.
 """
-import contextlib, http.server, io, json, sys, threading, time, zipfile
+import contextlib, http.server, io, json, os, sys, threading, time, zipfile
 
 sys.path.insert(0, 'mod')
 import check, virustotal as vt
@@ -137,15 +137,25 @@ def main():
     expect('повтор меняет только своё место', second == first.replace('один', 'два \\1') + 'хвост' and vt.put(second, 'два \\1') == second)
     good = f'| Установщик | ничего не нашли | 66 | [отчёт]({vt.PAGE.format("0" * 64)}) |'
     kept = vt.put(first, good)
-    once = vt.put(kept, 'Проверка не завершена: нет связи.', 'failed')
+    once = vt.put(kept, 'Проверка не завершена: нет связи.', 'failed', '0' * 64)
     expect('неудача не стирает прежний результат', good in once and 'нет связи' in once and once.count(vt.START) == 1)
-    twice = vt.put(once.replace('\n', '\r\n'), 'Проверка не завершена: сервер занят.', 'failed')
+    twice = vt.put(once.replace('\n', '\r\n'), 'Проверка не завершена: сервер занят.', 'failed', '0' * 64)
     expect('вторая неудача заменяет первую', good in twice and 'сервер занят' in twice and 'нет связи' not in twice)
     expect('удачная проверка заменяет всё', vt.put(once, good) == kept)
+    for what, mark in {'неудача стирает результат другого APK': '1' * 64, 'неудача стирает результат, если APK неизвестен': ''}.items():
+        expect(what, 'нет связи' in (got := vt.put(kept, 'Проверка не завершена: нет связи.', 'failed', mark)) and good not in got)
     expect('неудача без прежнего результата', 'нет связи' in vt.put(first, 'Проверка не завершена: нет связи.', 'failed') and 'один' not in vt.put(first, 'нет связи', 'failed'))
     for what, body in {'две пометки': first + first, 'нет конца': first.replace(vt.END, ''), 'пометки наоборот': vt.END + vt.START}.items():
         try: vt.put(body, 'три'); expect(what, False)
         except vt.Failed: expect(f'испорчено: {what}', True)
+
+    sent, vt.release = {}, lambda tag: {**RELEASE, 'body': kept}
+    vt.gh = lambda *words, **more: sent.update(words=words, body=open(words[-1].removeprefix('body=@'), encoding='utf-8', newline='').read())
+    os.environ.update(VT_TEXT='сработал один', VT_STATE='found')
+    sys.argv = ['virustotal.py', 'note', 'v0']
+    vt.main()
+    expect('запись в релиз называет его метку', sent['words'][:3] == ('-X', 'PATCH', f'repos/{vt.REPO}/releases/1') and 'tag_name=v0' in sent['words'])
+    expect('срабатывание заменяет прежнее «ничего не нашли»', 'сработал один' in sent['body'] and good not in sent['body'])
 
     if bad: sys.exit('\nНЕ ПРОШЛО: ' + ', '.join(bad))
     print('\nВСЁ РАБОТАЕТ')
