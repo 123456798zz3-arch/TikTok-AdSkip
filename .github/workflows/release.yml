@@ -1,0 +1,29 @@
+# Когда выходит новая версия, запускает её проверки в основной ветке: значки в README показывают то, что было там.
+# Запуск от самого выпуска относится к его метке, и на значке его не видно. VirusTotal здесь нет, он запускается сам.
+name: Проверки нового выпуска
+
+on:
+  release:
+    types: [published]
+  push:
+    paths: [.github/workflows/release.yml]
+
+# Права только на запуск проверок. Ни код, ни релизы это задание изменить не может
+permissions:
+  actions: write
+
+jobs:
+  start:
+    name: Запустить проверки
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+      # Правка этого файла проверяет только, что запуск вообще работает, поэтому берёт самую быструю проверку
+      CHECKS: ${{ github.event_name == 'release' && 'check.yml stealer.yml clamav.yml' || 'check.yml' }}
+    steps:
+      - name: Запустить
+        run: |
+          for check in $CHECKS; do gh workflow run "$check" --ref "$BRANCH"; done

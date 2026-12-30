@@ -16,8 +16,10 @@ on:
 permissions:
   contents: read
 
+# Два релиза подряд проверяются по очереди, и ни один из очереди не выпадает
 concurrency:
   group: virustotal
+  queue: max
 
 env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -29,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
+      tag: ${{ steps.scan.outputs.tag }}
       state: ${{ steps.scan.outputs.state }}
       text: ${{ steps.scan.outputs.text }}
     steps:
@@ -61,6 +64,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       VT_TEXT: ${{ needs.scan.outputs.text }}
+      VT_STATE: ${{ needs.scan.outputs.state }}
+      # Тот же релиз, который проверяли: пока шла проверка, мог выйти следующий
+      TAG: ${{ needs.scan.outputs.tag || github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Дописать результат
@@ -73,5 +79,5 @@ jobs:
       - name: Чем кончилось
         if: needs.scan.outputs.state != 'clean'
         run: |
-          echo '::error title=VirusTotal::Антивирус сработал или проверка не завершена, подробности в описании релиза'
+          echo '::error title=VirusTotal::Антивирус сработал или проверка не завершена, подробности в описании релиза. Чтобы проверить ещё раз, нажми Re-run all jobs'
           exit 1
